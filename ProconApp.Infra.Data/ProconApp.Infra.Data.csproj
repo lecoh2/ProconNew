@@ -1,0 +1,95 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Migrations\20250421131838_Initial.cs" />
+	  <Compile Remove="Migrations\20250421131838_Initial.Designer.cs" />
+	  <Compile Remove="Migrations\20250421145719_Corrigir.cs" />
+	  <Compile Remove="Migrations\20250421145719_Corrigir.Designer.cs" />
+	  <Compile Remove="Migrations\20250422131117_UsuarioSemCpf.cs" />
+	  <Compile Remove="Migrations\20250422131117_UsuarioSemCpf.Designer.cs" />
+	  <Compile Remove="Migrations\20250422143116_UsuarioSemCpfeNome.cs" />
+	  <Compile Remove="Migrations\20250422143116_UsuarioSemCpfeNome.Designer.cs" />
+	  <Compile Remove="Migrations\20250423212937_MudificacaoNivel.cs" />
+	  <Compile Remove="Migrations\20250423212937_MudificacaoNivel.Designer.cs" />
+	  <Compile Remove="Migrations\20250424152044_Triagem.cs" />
+	  <Compile Remove="Migrations\20250424152044_Triagem.Designer.cs" />
+	  <Compile Remove="Migrations\20250424152246_TriagemAtaulizar.cs" />
+	  <Compile Remove="Migrations\20250424152246_TriagemAtaulizar.Designer.cs" />
+	  <Compile Remove="Migrations\20250424152810_TriagemAtaulizar2.cs" />
+	  <Compile Remove="Migrations\20250424152810_TriagemAtaulizar2.Designer.cs" />
+	  <Compile Remove="Migrations\20250424152912_TriagemAtaulizar3.cs" />
+	  <Compile Remove="Migrations\20250424152912_TriagemAtaulizar3.Designer.cs" />
+	  <Compile Remove="Migrations\20250424153133_TriagemAtaulizar4.cs" />
+	  <Compile Remove="Migrations\20250424153133_TriagemAtaulizar4.Designer.cs" />
+	  <Compile Remove="Migrations\20250424155740_AtualizarRelacionamentoEmpresa.cs" />
+	  <Compile Remove="Migrations\20250424155740_AtualizarRelacionamentoEmpresa.Designer.cs" />
+	  <Compile Remove="Migrations\20250424163857_AtualizarControleTriagem.cs" />
+	  <Compile Remove="Migrations\20250424163857_AtualizarControleTriagem.Designer.cs" />
+	  <Compile Remove="Migrations\20250424193646_TipoTriagem.cs" />
+	  <Compile Remove="Migrations\20250424193646_TipoTriagem.Designer.cs" />
+	  <Compile Remove="Migrations\20250424194110_TipoTriagem2.cs" />
+	  <Compile Remove="Migrations\20250424194110_TipoTriagem2.Designer.cs" />
+	  <Compile Remove="Migrations\20250427131924_Dataatualizacaotriagem.cs" />
+	  <Compile Remove="Migrations\20250427131924_Dataatualizacaotriagem.Designer.cs" />
+	  <Compile Remove="Migrations\20250427132040_Dataatualizacaotriagem2.cs" />
+	  <Compile Remove="Migrations\20250427132040_Dataatualizacaotriagem2.Designer.cs" />
+	  <Compile Remove="Migrations\20250427132133_Dataatualizacaotriagem23.cs" />
+	  <Compile Remove="Migrations\20250427132133_Dataatualizacaotriagem23.Designer.cs" />
+	  <Compile Remove="Migrations\20250427132238_Dataatualizacaotriagem1.cs" />
+	  <Compile Remove="Migrations\20250427132238_Dataatualizacaotriagem1.Designer.cs" />
+	  <Compile Remove="Migrations\20250427141432_atu.cs" />
+	  <Compile Remove="Migrations\20250427141432_atu.Designer.cs" />
+	  <Compile Remove="Migrations\20250427141602_atu2.cs" />
+	  <Compile Remove="Migrations\20250427141602_atu2.Designer.cs" />
+	  <Compile Remove="Migrations\20250428165938_Pdf.cs" />
+	  <Compile Remove="Migrations\20250428165938_Pdf.Designer.cs" />
+	  <Compile Remove="Migrations\20250429152825_alteracaoDereclamacao.cs" />
+	  <Compile Remove="Migrations\20250429152825_alteracaoDereclamacao.Designer.cs" />
+	  <Compile Remove="Migrations\20250430215805_Modificacoes.cs" />
+	  <Compile Remove="Migrations\20250430215805_Modificacoes.Designer.cs" />
+	  <Compile Remove="Migrations\20250507170811_Initial.cs" />
+	  <Compile Remove="Migrations\20250507170811_Initial.Designer.cs" />
+	  <Compile Remove="Migrations\20250510162112_Initial.cs" />
+	  <Compile Remove="Migrations\20250510162112_Initial.Designer.cs" />
+	  <Compile Remove="Migrations\20250628125156_Initial.cs" />
+	  <Compile Remove="Migrations\20250628125156_Initial.Designer.cs" />
+	  <Compile Remove="Migrations\SqlServerContextModelSnapshot.cs" />
+	  <Compile Remove="Repositories\GrupoReclamadasAtendimentoMap.cs" />
+	  <Compile Remove="Repositories\GrupoReclamandasAtendimento.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="Extensions\" />
+		<Folder Include="Migrations\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Bogus" Version="35.6.2" />
+		<PackageReference Include="Dapper" Version="2.1.66" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.2" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.1">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.1">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.8.0" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+		<!-- <<< ADICIONADO AQUI -->
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\ProconApp.Domain\ProconApp.Domain.csproj" />
+	</ItemGroup>
+
+</Project>

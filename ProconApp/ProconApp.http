@@ -1,0 +1,6 @@
+@ProconApp_HostAddress = http://localhost:5096
+
+GET {{ProconApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
