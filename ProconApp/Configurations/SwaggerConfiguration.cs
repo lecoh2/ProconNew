@@ -12,7 +12,7 @@ namespace ProconApp.Api.Configurations
                 // Configura a documentação da API
                 options.SwaggerDoc("v1", new OpenApiInfo
                 {
-                    Title = "ProconApp - Api para o Procon de Duque de Caxias",
+                    Title = "ProconAppNEW - Api para o Procon de Duque de Caxias",
                     Description = "API REST .NET com EntityFramework e XUnit",
                     Version = "v3", // Corrigido para o formato OpenAPI
                     Contact = new OpenApiContact
