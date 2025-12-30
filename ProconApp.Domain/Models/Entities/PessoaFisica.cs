@@ -20,8 +20,11 @@ namespace ProconApp.Domain.Models.Entities
         //public Pessoa? Pessoa{ get; set; }
         public ICollection<GrupoReclamantes>? GrupoReclamantes { get; set; }
         public ICollection<GrupoReclamantesAtendimento>? GrupoReclamantesAtendimento { get; set; }
+        public ICollection<GrupoReclamantesDenuncia>? GrupoReclamantesDenuncia { get; set; }
         public ICollection<GrupoRepresentanteAtendimentoFisico>? GrupoRepresentanteAtendimentoFisico { get; set; }
-   
+
+        
+
         #endregion
 
     }

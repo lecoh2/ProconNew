@@ -9,7 +9,7 @@ namespace ProconApp.Domain.Models.Enums
     public enum Status
     {
         Inativo = 0,
-        Ativo = 1,        
-        Aguardando = 2
+        Ativo = 1,
+        Bloqueado = 2
     }
 }

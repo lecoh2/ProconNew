@@ -23,7 +23,8 @@ namespace ProconApp.Infra.Data.Mappings
             builder.Property(p => p.IdControleNotificacao).HasColumnName("CONTROLENOTIFICACAO_ID").IsRequired();
             builder.Property(p => p.TipoNotificacao).HasColumnName("TIPONOTIFICACAO").IsRequired();
             builder.Property(p => p.Texto).HasColumnName("TEXTO").IsRequired().HasColumnType("VARCHAR(MAX)");
-            builder.Property(p => p.NumeroProcesso).HasColumnName("NUMEROPROCESSO").IsRequired();       
+            builder.Property(p => p.NumeroProcesso).HasColumnName("NUMEROPROCESSO").IsRequired();
+            builder.Property(p => p.AnoProcesso).HasColumnName("ANOPROCESSO").IsRequired(false);
             builder.Property(p => p.DataCadastro).HasColumnName("DATACADASTRO").IsRequired();
             builder.Property(p => p.DataAtualizacao).HasColumnName("DATAATUALIZACAO").IsRequired(false);
 

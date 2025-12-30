@@ -414,6 +414,33 @@ namespace ProconApp.Infra.Data.Migrations
                     b.ToTable("CONTROLEATENDIMENTO", (string)null);
                 });
 
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.ControleDenuncia", b =>
+                {
+                    b.Property<Guid>("IdControleDenuncia")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDCONTROLEDENUNCIA");
+
+                    b.Property<string>("AnoBase")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("ANOBASE");
+
+                    b.Property<int>("Codigo")
+                        .HasColumnType("int")
+                        .HasColumnName("CODIGO");
+
+                    b.Property<DateTime>("DataCadastro")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATACADASTRO");
+
+                    b.HasKey("IdControleDenuncia");
+
+                    b.ToTable("CONTROLEDENUNCIA", (string)null);
+                });
+
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.ControleNotificacao", b =>
                 {
                     b.Property<Guid>("IdControleNotificacao")
@@ -468,31 +495,116 @@ namespace ProconApp.Infra.Data.Migrations
                     b.ToTable("CONTROLERECLAMACAO", (string)null);
                 });
 
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.ControleTriagem", b =>
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Denuncia", b =>
                 {
-                    b.Property<Guid>("IdControleTriagem")
+                    b.Property<Guid>("IdDenuncia")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDCONTROLETRIAGEM");
+                        .HasColumnName("IDDENUNCIA");
 
-                    b.Property<string>("AnoBase")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(250)")
-                        .HasColumnName("ANOBASE");
-
-                    b.Property<int>("Codigo")
-                        .HasColumnType("int")
-                        .HasColumnName("CODIGO");
+                    b.Property<DateTime?>("DataAtualizacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATAATUALIZACAO");
 
                     b.Property<DateTime>("DataCadastro")
                         .HasColumnType("datetime2")
                         .HasColumnName("DATACADASTRO");
 
-                    b.HasKey("IdControleTriagem");
+                    b.Property<string>("Denuncia_Fato")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("VARCHAR(MAX)")
+                        .HasColumnName("DENUNCIA_FATO");
 
-                    b.ToTable("CONTROLETRIAGEM", (string)null);
+                    b.Property<Guid>("IdControleDenuncia")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDCONTROLEDENUNCIA");
+
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDUSUARIO");
+
+                    b.HasKey("IdDenuncia");
+
+                    b.HasIndex("IdControleDenuncia");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("DENUNCIA", (string)null);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.DenunciaHistorico", b =>
+                {
+                    b.Property<Guid>("IdHistoricoDenuncia")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDHISTORICODENUNCIA");
+
+                    b.Property<Guid?>("ControleDenunciaIdControleDenuncia")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CONTROLEDENUNCIAIDCONTROLEDENUNCIA");
+
+                    b.Property<string>("DadosAntes")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("VARCHAR(MAX)")
+                        .HasColumnName("DADOSANTES");
+
+                    b.Property<string>("DadosDepois")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("VARCHAR(MAX)")
+                        .HasColumnName("DADOSDEPOIS");
+
+                    b.Property<DateTime>("DataAtualizacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATAATUALIZACAO");
+
+                    b.Property<Guid?>("EmpresaIdPessoa")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("EMPRESAIDPESSOA");
+
+                    b.Property<Guid?>("GrupoArtigosDenunciaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("GRUPOARTIGOSDENUNCIAID");
+
+                    b.Property<Guid>("IdDenuncia")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDDENUNCIA");
+
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDUSUARIO");
+
+                    b.Property<string>("Observacoes")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("VARCHAR(MAX)")
+                        .HasColumnName("OBSERVACOES");
+
+                    b.Property<Guid?>("ReclamanteIdPessoa")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("RECLAMANTEIDPESSOA");
+
+                    b.HasKey("IdHistoricoDenuncia");
+
+                    b.HasIndex("ControleDenunciaIdControleDenuncia");
+
+                    b.HasIndex("EmpresaIdPessoa");
+
+                    b.HasIndex("GrupoArtigosDenunciaId");
+
+                    b.HasIndex("IdDenuncia");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.HasIndex("ReclamanteIdPessoa");
+
+                    b.ToTable("DENUNCIA_HISTORICO", (string)null);
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Endereco", b =>
@@ -563,6 +675,97 @@ namespace ProconApp.Infra.Data.Migrations
                     b.ToTable("ENDERECO", (string)null);
                 });
 
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.FailedLoginAttempt", b =>
+                {
+                    b.Property<Guid>("IdFailedLoginAttempt")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDFAILEDLOGINATTEMPT");
+
+                    b.Property<DateTime>("DataHora")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATAHORA");
+
+                    b.Property<Guid?>("IdUsuario")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDUSUARIO");
+
+                    b.Property<string>("IpAcesso")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("IPACESSO");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("LOGIN");
+
+                    b.Property<string>("Mensagem")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("MENSAGEM");
+
+                    b.Property<string>("UserAgent")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("USERAGENT");
+
+                    b.HasKey("IdFailedLoginAttempt");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("FAILEDLOGINATTEMPTS", (string)null);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Fotos", b =>
+                {
+                    b.Property<Guid>("IdFoto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDFOTO");
+
+                    b.Property<DateTime?>("DataAtualizacao")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATAATUALIZACAO");
+
+                    b.Property<DateTime?>("DataCadastro")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATACADASTRO");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("FILEURL");
+
+                    b.Property<string>("FotoNome")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("FOTONOME");
+
+                    b.Property<Guid?>("IdUsuario")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDUSUARIO");
+
+                    b.HasKey("IdFoto");
+
+                    b.HasIndex("IdUsuario")
+                        .IsUnique()
+                        .HasFilter("[IDUSUARIO] IS NOT NULL");
+
+                    b.ToTable("FOTOS", (string)null);
+                });
+
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoArtigosAtendimento", b =>
                 {
                     b.Property<Guid>("Id")
@@ -591,6 +794,30 @@ namespace ProconApp.Infra.Data.Migrations
                     b.HasIndex("ReclamacaoIdReclamacao");
 
                     b.ToTable("GRUPOARTIGOSATENDIMENTO", (string)null);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoArtigosDenuncia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<Guid>("IdArtigo")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDARTIGO");
+
+                    b.Property<Guid>("IdDenuncia")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDDENUNCIA");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdArtigo");
+
+                    b.HasIndex("IdDenuncia");
+
+                    b.ToTable("GRUPOARTIGOSDENUNCIA", (string)null);
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoNiveis", b =>
@@ -672,6 +899,30 @@ namespace ProconApp.Infra.Data.Migrations
                     b.ToTable("GRUPORECLAMADASATENDIMENTO", (string)null);
                 });
 
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamadasDenuncia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<Guid>("IdDenuncia")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDDENUNCIA");
+
+                    b.Property<Guid>("IdReclamada")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDRECLAMADA");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDenuncia");
+
+                    b.HasIndex("IdReclamada");
+
+                    b.ToTable("GRUPORECLAMADASDENUNCIA", (string)null);
+                });
+
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantes", b =>
                 {
                     b.Property<Guid>("Id")
@@ -732,6 +983,86 @@ namespace ProconApp.Infra.Data.Migrations
                     b.HasIndex("ReclamacaoIdReclamacao");
 
                     b.ToTable("GRUPORECLAMANTESATENDIMENTO", (string)null);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantesAtendimentoPJ", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<Guid>("IdAtendimento")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDATENDIMENTO");
+
+                    b.Property<Guid>("IdReclamante")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDRECLAMANTE");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAtendimento");
+
+                    b.HasIndex("IdReclamante");
+
+                    b.ToTable("GRUPORECLAMANTESATENDIMENTOPJ", (string)null);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantesDenuncia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<Guid>("IdDenuncia")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDDENUNCIA");
+
+                    b.Property<Guid>("IdReclamante")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDRECLAMANTE");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDenuncia");
+
+                    b.HasIndex("IdReclamante");
+
+                    b.ToTable("GRUPORECLAMANTESDENUNCIA", (string)null);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantesPJ", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ID");
+
+                    b.Property<Guid>("IdReclamacao")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDRECLAMACAO");
+
+                    b.Property<Guid>("IdReclamante")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDRECLAMANTE");
+
+                    b.Property<Guid?>("PessoaPJIdPessoa")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("PESSOAPJIDPESSOA");
+
+                    b.Property<Guid?>("ReclamacaoIdReclamacao")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("RECLAMACAOIDRECLAMACAO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PessoaPJIdPessoa");
+
+                    b.HasIndex("ReclamacaoIdReclamacao");
+
+                    b.ToTable("GrupoReclamantesPJ");
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoRepresentanteAtendimentoFisico", b =>
@@ -830,6 +1161,53 @@ namespace ProconApp.Infra.Data.Migrations
                     b.ToTable("LOCAIS", (string)null);
                 });
 
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.LoginHistory", b =>
+                {
+                    b.Property<Guid>("IdLoginHistory")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDLOGINHISTORY");
+
+                    b.Property<DateTime>("DataHoraAcesso")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("DATAHORAACESSO");
+
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("IDUSUARIO");
+
+                    b.Property<string>("IpAcesso")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("IPACESSO");
+
+                    b.Property<string>("Mensagem")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("MENSAGEM");
+
+                    b.Property<bool>("Sucesso")
+                        .HasColumnType("bit")
+                        .HasColumnName("SUCESSO");
+
+                    b.Property<string>("UserAgent")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("USERAGENT");
+
+                    b.HasKey("IdLoginHistory");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("LOGINHISTORY", (string)null);
+                });
+
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Niveis", b =>
                 {
                     b.Property<Guid>("IdNivel")
@@ -855,6 +1233,13 @@ namespace ProconApp.Infra.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("IDNOTIFICACAO");
+
+                    b.Property<string>("AnoProcesso")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(250)")
+                        .HasColumnName("ANOPROCESSO");
 
                     b.Property<DateTime?>("DataAtualizacao")
                         .HasColumnType("datetime2")
@@ -1382,176 +1767,6 @@ namespace ProconApp.Infra.Data.Migrations
                     b.ToTable("SEXO", (string)null);
                 });
 
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.TipoTriagem", b =>
-                {
-                    b.Property<Guid>("IdTipoTriagem")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDTIPOTRIAGEM");
-
-                    b.Property<string>("NomeTipoTriagem")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(250)")
-                        .HasColumnName("NOMETIPOTRIAGEM");
-
-                    b.Property<int?>("Status")
-                        .HasColumnType("int")
-                        .HasColumnName("STATUS");
-
-                    b.HasKey("IdTipoTriagem");
-
-                    b.ToTable("TIPOTRIAGEM", (string)null);
-                });
-
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Triagem", b =>
-                {
-                    b.Property<Guid>("IdTriagem")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDTRIAGEM");
-
-                    b.Property<DateTime?>("DataAtualizacao")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("DATAATUALIZACAO");
-
-                    b.Property<DateTime>("DataChegada")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("DATACHEGADA");
-
-                    b.Property<DateTime?>("DataSaida")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("DATASAIDA");
-
-                    b.Property<Guid>("IdControleTriagem")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDCONTROLETRIAGEM");
-
-                    b.Property<Guid>("IdEmpresa")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDEMPRESA");
-
-                    b.Property<Guid>("IdPessoa")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDPESSOA");
-
-                    b.Property<Guid>("IdTipoTriagem")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDTIPOTRIAGEM");
-
-                    b.Property<Guid>("IdUsuario")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDUSUARIO");
-
-                    b.Property<string>("Orientacao")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("VARCHAR(MAX)")
-                        .HasColumnName("ORIENTACAO");
-
-                    b.HasKey("IdTriagem");
-
-                    b.HasIndex("IdControleTriagem");
-
-                    b.HasIndex("IdEmpresa");
-
-                    b.HasIndex("IdPessoa");
-
-                    b.HasIndex("IdTipoTriagem");
-
-                    b.HasIndex("IdUsuario");
-
-                    b.ToTable("TRIAGEM", (string)null);
-                });
-
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.TriagemHistorico", b =>
-                {
-                    b.Property<Guid>("IdHistoricoTriagem")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDHISTORICOTRIAGEM");
-
-                    b.Property<string>("DadosAntes")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("VARCHAR(MAX)")
-                        .HasColumnName("DADOSANTES");
-
-                    b.Property<string>("DadosDepois")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("VARCHAR(MAX)")
-                        .HasColumnName("DADOSDEPOIS");
-
-                    b.Property<DateTime>("DataAtualizacao")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("DATAATUALIZACAO");
-
-                    b.Property<Guid>("IdControleTriagem")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDCONTROLETRIAGEM");
-
-                    b.Property<Guid>("IdEmpresa")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDEMPRESA");
-
-                    b.Property<Guid>("IdPessoa")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDPESSOA");
-
-                    b.Property<Guid>("IdTipoTriagem")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDTIPOTRIAGEM");
-
-                    b.Property<Guid>("IdTriagem")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDTRIAGEM");
-
-                    b.Property<Guid>("IdUsuario")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("IDUSUARIO");
-
-                    b.Property<string>("Observacoes")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("VARCHAR(MAX)")
-                        .HasColumnName("OBSERVACOES");
-
-                    b.Property<string>("Orientacao")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .IsUnicode(false)
-                        .HasColumnType("VARCHAR(MAX)")
-                        .HasColumnName("ORIENTACAO");
-
-                    b.Property<Guid?>("TriagemIdTriagem")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("TRIAGEMIDTRIAGEM");
-
-                    b.HasKey("IdHistoricoTriagem");
-
-                    b.HasIndex("IdControleTriagem");
-
-                    b.HasIndex("IdEmpresa");
-
-                    b.HasIndex("IdPessoa");
-
-                    b.HasIndex("IdTipoTriagem");
-
-                    b.HasIndex("IdTriagem");
-
-                    b.HasIndex("IdUsuario");
-
-                    b.HasIndex("TriagemIdTriagem");
-
-                    b.ToTable("TRIAGEM_HISTORICO", (string)null);
-                });
-
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Usuario", b =>
                 {
                     b.Property<Guid>("IdUsuario")
@@ -1559,13 +1774,13 @@ namespace ProconApp.Infra.Data.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("IDUSUARIO");
 
-                    b.Property<DateTime?>("DatatAtualizacao")
+                    b.Property<DateTime?>("DataAtualizacao")
                         .HasColumnType("datetime2")
-                        .HasColumnName("DATATATUALIZACAO");
+                        .HasColumnName("DATAATUALIZACAO");
 
-                    b.Property<DateTime?>("DatatCadastro")
+                    b.Property<DateTime?>("DataCadastro")
                         .HasColumnType("datetime2")
-                        .HasColumnName("DATATCADASTRO");
+                        .HasColumnName("DATACADASTRO");
 
                     b.Property<Guid>("IdPessoa")
                         .HasColumnType("uniqueidentifier")
@@ -1792,6 +2007,70 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Denuncia", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.ControleDenuncia", "ControleDenuncia")
+                        .WithMany()
+                        .HasForeignKey("IdControleDenuncia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ControleDenuncia");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.DenunciaHistorico", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.ControleDenuncia", "ControleDenuncia")
+                        .WithMany()
+                        .HasForeignKey("ControleDenunciaIdControleDenuncia");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaJuridica", "Empresa")
+                        .WithMany()
+                        .HasForeignKey("EmpresaIdPessoa");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.GrupoArtigosDenuncia", "GrupoArtigosDenuncia")
+                        .WithMany()
+                        .HasForeignKey("GrupoArtigosDenunciaId");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.Denuncia", "Denuncia")
+                        .WithMany()
+                        .HasForeignKey("IdDenuncia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_DenunciaHistorico_Denuncia");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_DenunciaHistorico_Usuario");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaFisica", "Reclamante")
+                        .WithMany()
+                        .HasForeignKey("ReclamanteIdPessoa");
+
+                    b.Navigation("ControleDenuncia");
+
+                    b.Navigation("Denuncia");
+
+                    b.Navigation("Empresa");
+
+                    b.Navigation("GrupoArtigosDenuncia");
+
+                    b.Navigation("Reclamante");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Endereco", b =>
                 {
                     b.HasOne("ProconApp.Domain.Models.Entities.Pessoa", "Pessoa")
@@ -1801,6 +2080,23 @@ namespace ProconApp.Infra.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Pessoa");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.FailedLoginAttempt", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Fotos", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", "Usuario")
+                        .WithOne("Fotos")
+                        .HasForeignKey("ProconApp.Domain.Models.Entities.Fotos", "IdUsuario");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoArtigosAtendimento", b =>
@@ -1826,6 +2122,27 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("Artigo");
 
                     b.Navigation("Atendimento");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoArtigosDenuncia", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Artigo", "Artigo")
+                        .WithMany("GrupoArtigosDenuncia")
+                        .HasForeignKey("IdArtigo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GRUPOARTIGOSDENUNCIA_ARTIGO");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.Denuncia", "Denuncia")
+                        .WithMany("GrupoArtigosDenuncia")
+                        .HasForeignKey("IdDenuncia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GRUPOARTIGOSDENUNCIA_DENUNCIA");
+
+                    b.Navigation("Artigo");
+
+                    b.Navigation("Denuncia");
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoNiveis", b =>
@@ -1885,6 +2202,25 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("PessoaJuridica");
                 });
 
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamadasDenuncia", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Denuncia", "Denuncia")
+                        .WithMany("GrupoReclamadasDenuncia")
+                        .HasForeignKey("IdDenuncia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaJuridica", "PessoaJuridica")
+                        .WithMany("GrupoReclamadasDenuncia")
+                        .HasForeignKey("IdReclamada")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Denuncia");
+
+                    b.Navigation("PessoaJuridica");
+                });
+
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantes", b =>
                 {
                     b.HasOne("ProconApp.Domain.Models.Entities.PessoaFisica", "PessoaFisica")
@@ -1921,6 +2257,59 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("Atendimento");
 
                     b.Navigation("PessoaFisica");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantesAtendimentoPJ", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Atendimento", "Atendimento")
+                        .WithMany("GrupoReclamantesAtendimentoPJ")
+                        .HasForeignKey("IdAtendimento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaJuridica", "PessoaPJ")
+                        .WithMany("GrupoReclamantesAtendimentoPJ")
+                        .HasForeignKey("IdReclamante")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Atendimento");
+
+                    b.Navigation("PessoaPJ");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantesDenuncia", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Denuncia", "Denuncia")
+                        .WithMany("GrupoReclamantesDenuncia")
+                        .HasForeignKey("IdDenuncia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaFisica", "PessoaFisica")
+                        .WithMany("GrupoReclamantesDenuncia")
+                        .HasForeignKey("IdReclamante")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Denuncia");
+
+                    b.Navigation("PessoaFisica");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoReclamantesPJ", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaJuridica", "PessoaPJ")
+                        .WithMany()
+                        .HasForeignKey("PessoaPJIdPessoa");
+
+                    b.HasOne("ProconApp.Domain.Models.Entities.Reclamacao", "Reclamacao")
+                        .WithMany()
+                        .HasForeignKey("ReclamacaoIdReclamacao");
+
+                    b.Navigation("PessoaPJ");
+
+                    b.Navigation("Reclamacao");
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.GrupoRepresentanteAtendimentoFisico", b =>
@@ -1984,6 +2373,17 @@ namespace ProconApp.Infra.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Setor");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.LoginHistory", b =>
+                {
+                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Usuario");
                 });
@@ -2184,110 +2584,6 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Triagem", b =>
-                {
-                    b.HasOne("ProconApp.Domain.Models.Entities.ControleTriagem", "ControleTriagem")
-                        .WithMany()
-                        .HasForeignKey("IdControleTriagem")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaJuridica", "Empresa")
-                        .WithMany()
-                        .HasForeignKey("IdEmpresa")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaFisica", "Reclamante")
-                        .WithMany()
-                        .HasForeignKey("IdPessoa")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.TipoTriagem", "TipoTriagem")
-                        .WithMany("Triagem")
-                        .HasForeignKey("IdTipoTriagem")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("IdUsuario")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("ControleTriagem");
-
-                    b.Navigation("Empresa");
-
-                    b.Navigation("Reclamante");
-
-                    b.Navigation("TipoTriagem");
-
-                    b.Navigation("Usuario");
-                });
-
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.TriagemHistorico", b =>
-                {
-                    b.HasOne("ProconApp.Domain.Models.Entities.ControleTriagem", "ControleTriagem")
-                        .WithMany()
-                        .HasForeignKey("IdControleTriagem")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_ControleTriagemHistorico_Triagem");
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaJuridica", "Empresa")
-                        .WithMany()
-                        .HasForeignKey("IdEmpresa")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_TriagemHistorico_Empresa");
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.PessoaFisica", "Reclamante")
-                        .WithMany()
-                        .HasForeignKey("IdPessoa")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_TriagemHistorico_Pessoa");
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.TipoTriagem", "TipoTriagem")
-                        .WithMany()
-                        .HasForeignKey("IdTipoTriagem")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_TipoTriagemHistorico_Triagem");
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.Triagem", "Triagem")
-                        .WithMany()
-                        .HasForeignKey("IdTriagem")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_TriagemHistorico_Triagem");
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("IdUsuario")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("FK_TriagemHistorico_Usuario");
-
-                    b.HasOne("ProconApp.Domain.Models.Entities.Triagem", null)
-                        .WithMany("Historicos")
-                        .HasForeignKey("TriagemIdTriagem");
-
-                    b.Navigation("ControleTriagem");
-
-                    b.Navigation("Empresa");
-
-                    b.Navigation("Reclamante");
-
-                    b.Navigation("TipoTriagem");
-
-                    b.Navigation("Triagem");
-
-                    b.Navigation("Usuario");
-                });
-
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Usuario", b =>
                 {
                     b.HasOne("ProconApp.Domain.Models.Entities.Pessoa", "Pessoa")
@@ -2302,6 +2598,8 @@ namespace ProconApp.Infra.Data.Migrations
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Artigo", b =>
                 {
                     b.Navigation("GrupoArtigosAtendimento");
+
+                    b.Navigation("GrupoArtigosDenuncia");
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Atendimento", b =>
@@ -2314,9 +2612,20 @@ namespace ProconApp.Infra.Data.Migrations
 
                     b.Navigation("GrupoReclamantesAtendimento");
 
+                    b.Navigation("GrupoReclamantesAtendimentoPJ");
+
                     b.Navigation("GrupoRepresentanteAtendimentoFisico");
 
                     b.Navigation("GrupoRepresentanteAtendimentoJuridico");
+                });
+
+            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Denuncia", b =>
+                {
+                    b.Navigation("GrupoArtigosDenuncia");
+
+                    b.Navigation("GrupoReclamadasDenuncia");
+
+                    b.Navigation("GrupoReclamantesDenuncia");
                 });
 
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Niveis", b =>
@@ -2356,18 +2665,10 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("Pessoa");
                 });
 
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.TipoTriagem", b =>
-                {
-                    b.Navigation("Triagem");
-                });
-
-            modelBuilder.Entity("ProconApp.Domain.Models.Entities.Triagem", b =>
-                {
-                    b.Navigation("Historicos");
-                });
-
             modelBuilder.Entity("ProconApp.Domain.Models.Entities.Usuario", b =>
                 {
+                    b.Navigation("Fotos");
+
                     b.Navigation("GrupoNiveis");
 
                     b.Navigation("GrupoSetores");
@@ -2379,6 +2680,8 @@ namespace ProconApp.Infra.Data.Migrations
 
                     b.Navigation("GrupoReclamantesAtendimento");
 
+                    b.Navigation("GrupoReclamantesDenuncia");
+
                     b.Navigation("GrupoRepresentanteAtendimentoFisico");
                 });
 
@@ -2387,6 +2690,10 @@ namespace ProconApp.Infra.Data.Migrations
                     b.Navigation("GrupoReclamadas");
 
                     b.Navigation("GrupoReclamadasAtendimento");
+
+                    b.Navigation("GrupoReclamadasDenuncia");
+
+                    b.Navigation("GrupoReclamantesAtendimentoPJ");
 
                     b.Navigation("GrupoRepresentanteAtendimentoJuridico");
                 });

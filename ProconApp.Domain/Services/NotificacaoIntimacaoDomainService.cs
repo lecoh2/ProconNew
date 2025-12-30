@@ -1,6 +1,9 @@
 ﻿using AutoMapper;
+using FastReport;
+using FastReport.Export.PdfSimple;
 using ProconApp.Domain.Contracts.Repositories;
 using ProconApp.Domain.Contracts.Services;
+using ProconApp.Domain.Models.Dtos.Graficos;
 using ProconApp.Domain.Models.Dtos.Notificacao;
 using ProconApp.Domain.Models.Dtos.PaAdmin;
 using ProconApp.Domain.Models.Dtos.Reclamacao;
@@ -24,26 +27,59 @@ namespace ProconApp.Domain.Services
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
+        public async Task<MemoryStream> ObterRelatorioNotificao(int codigo, string anoBase)
+        {
+            var notificacaoDto = await _unitOfWork.NotificaoIntimacaoRepository.getRelatorioNotificacao(codigo, anoBase);
 
+            if (notificacaoDto == null)
+                throw new Exception("Notificao/Intimação não encontrada");
+
+            // Limpa o HTML gerado pelo Quill Editor
+            notificacaoDto.Texto = notificacaoDto.Texto?.Replace("\r\n", "<br>").Replace("\n", "<br>");
+
+            var report = new Report();
+            report.Load("Reports/Notificacao.frx");
+
+            report.RegisterData(new[] { notificacaoDto }, "Notificacao");
+            report.GetDataSource("Notificacao").Enabled = true;
+
+            report.SetParameterValue("Codigo", codigo);
+            report.SetParameterValue("AnoBase", anoBase);
+
+            report.Prepare();
+
+            var memoryStream = new MemoryStream();
+            var pdfExport = new PDFSimpleExport();
+            report.Export(pdfExport, memoryStream);
+
+            memoryStream.Position = 0;
+            report.Dispose();
+
+            return memoryStream;
+        }
         public async Task<NotificacaoIntimacaoResponseDto> Criar(NotificacaoIntimacaoRequestDto request)
         {
             await _unitOfWork.BeginTransactionAsync();
             try
             {
-               
-                //validação do usuario
+                // validações do domínio
                 var usuario = await _unitOfWork.UsuarioRepository.GetById(request.IdUsuario.Value);
-
                 if (usuario == null)
                     throw new ApplicationException("Usuário informado não encontrado.");
 
                 var reclamacao = await _unitOfWork.ReclamacaoRepository.GetById(request.IdReclamacao.Value);
-
                 if (reclamacao == null)
-                    throw new ApplicationException("Reclamacao informada não encontrado.");
+                    throw new ApplicationException("Reclamação informada não encontrada.");
+                var reclamacaoExiste = await _unitOfWork.NotificaoIntimacaoRepository.NotificacaoExist(request.IdReclamacao.Value);
+                if (reclamacaoExiste != null)
+                    throw new ApplicationException("Reclamação não já cadastrada.");
 
+                var paAdminExistente = await _unitOfWork.NotificaoIntimacaoRepository
+                    .GetNumeroAnoProcessoAdministrativoAsync(request.NumeroProcesso, request.AnoProcesso);
+                if (paAdminExistente != null)
+                    throw new ApplicationException("Número de processo administrativo já cadastrado no sistema.");
 
-                // Criar ControleReclamacao com código e ano
+                // criação da notificação
                 var controle = _mapper.Map<ControleNotificacao>(request);
                 int anoAtual = DateTime.Now.Year;
                 var ano = await _unitOfWork.ControleNotificacaoIntimacaoRepository.GetAnoAtualAsync(anoAtual);
@@ -55,34 +91,34 @@ namespace ProconApp.Domain.Services
 
                 await _unitOfWork.ControleNotificacaoIntimacaoRepository.AddAsync(controle);
 
-                // Criar A notificacao/intimacao vinculada ao controle
-
                 var notificacaoIntimacao = _mapper.Map<NotificacaoIntimacao>(request);
                 notificacaoIntimacao.IdNotificacao = Guid.NewGuid();
                 notificacaoIntimacao.IdReclamacao = reclamacao.IdReclamacao;
                 notificacaoIntimacao.IdUsuario = usuario.IdUsuario;
                 notificacaoIntimacao.IdControleNotificacao = controle.IdControleNotificacao;
-                // notificacaoIntimacao.TipoNotificacao = n;
+                notificacaoIntimacao.DataCadastro = DateTime.Now;
+
                 await _unitOfWork.NotificaoIntimacaoRepository.AddAsync(notificacaoIntimacao);
 
                 await _unitOfWork.CommitAsync();
 
-                var NotificaoIntimacaoCompleta = await _unitOfWork.NotificaoIntimacaoRepository
+                var notificacaoCompleta = await _unitOfWork.NotificaoIntimacaoRepository
                     .GetNotificacaoIntimacaoComGrupoReclamantesAsync(notificacaoIntimacao.IdNotificacao.Value);
 
-                return _mapper.Map<NotificacaoIntimacaoResponseDto>(NotificaoIntimacaoCompleta);
+                return _mapper.Map<NotificacaoIntimacaoResponseDto>(notificacaoCompleta);
             }
-            catch (AutoMapperMappingException ex)
+            catch (ApplicationException)
             {
                 await _unitOfWork.RollbackAsync();
-                throw new ApplicationException("Erro no mapeamento de Notificao/Intimacao para resposta.", ex);
+                throw; // <-- relança a exceção original com a mensagem específica
             }
             catch (Exception ex)
             {
                 await _unitOfWork.RollbackAsync();
-                throw new ApplicationException("Erro ao criar a Notificacao/Intimacao.", ex);
+                throw new ApplicationException("Erro inesperado ao criar a Notificação/Intimação.", ex);
             }
         }
+
 
         public async Task<NotificacaoIntimacaoResponseDto> ConsultarNotificacaoIntimacao(int codigo, string anobase)
         {
@@ -91,7 +127,7 @@ namespace ProconApp.Domain.Services
                 var notificacao = await _unitOfWork.NotificaoIntimacaoRepository.GetConsultaNotificaoIntimacaoAsync(codigo, anobase);
 
                 if (notificacao == null)
-                    throw new ApplicationException("Notificacao/Intimação não encontrada.");        
+                    throw new ApplicationException("Notificacao/Intimação não encontrada.");
 
 
                 return _mapper.Map<NotificacaoIntimacaoResponseDto>(notificacao);
@@ -124,6 +160,25 @@ namespace ProconApp.Domain.Services
                 throw new ApplicationException("Erro ao consultar reclamações.", ex);
             }
         }
+        public async Task<NotificacaoIntimacaoResponseDto> ConsultarNotificacaoIntimacao(Guid id)
+        {
+            try
+            {
+                var notificacao = await _unitOfWork.NotificaoIntimacaoRepository.GetConsultaNotificaoIntimacaoAsync(id);
+
+                if (notificacao == null)
+                    throw new ApplicationException("Notificacao/Intimação não encontrada.");
+
+
+                return _mapper.Map<NotificacaoIntimacaoResponseDto>(notificacao);
+
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+        }
         public async Task<ReclamacaoResponseDto> ConsultarReclamacaoNotificacao(int codigo, string anoBase)
         {
             try
@@ -152,7 +207,7 @@ namespace ProconApp.Domain.Services
             await _unitOfWork.BeginTransactionAsync();
 
             try
-            {         
+            {
                 var notificacaoIntimacao = await _unitOfWork.NotificaoIntimacaoRepository.GetById(id);
                 if (notificacaoIntimacao == null)
                     throw new ApplicationException("Processo não encontrado.");
@@ -160,6 +215,8 @@ namespace ProconApp.Domain.Services
                 var reclamacao = await _unitOfWork.ReclamacaoRepository.GetById(request.IdReclamacao.Value);
                 if (reclamacao == null)
                     throw new ApplicationException("Reclamação não encontrada.");
+
+               
 
                 var usuario = await _unitOfWork.UsuarioRepository.GetById(request.IdUsuario.Value);
                 if (usuario == null)
@@ -178,7 +235,10 @@ namespace ProconApp.Domain.Services
                 {
 
                     NotificacaoAntes.NumeroProcesso,
-                  
+                    NotificacaoAntes.AnoProcesso,
+                    NotificacaoAntes.TipoNotificacao,
+                    NotificacaoAntes.Texto,
+
                     ControleNotificacao = NotificacaoAntes.ControleNotificacao.Codigo != null ? new
                     {
                         notificacaoIntimacao.ControleNotificacao.IdControleNotificacao,
@@ -206,14 +266,17 @@ namespace ProconApp.Domain.Services
                 {
 
                     notificacaoIntimacao.NumeroProcesso,
-                    
-                  
+                    notificacaoIntimacao.AnoProcesso,
+                    notificacaoIntimacao.TipoNotificacao,
+                    notificacaoIntimacao.Texto,
+
                     ControleNotificacao = notificacaoIntimacao.ControleNotificacao.Codigo != null ? new
                     {
                         notificacaoIntimacao.ControleNotificacao.IdControleNotificacao,
                         notificacaoIntimacao.ControleNotificacao.Codigo,
                         notificacaoIntimacao.ControleNotificacao.AnoBase
                     } : null,
+
                     Usuario = usuario != null ? new
                     {
                         usuario.IdUsuario,
@@ -254,8 +317,24 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
+        public async Task<List<GraficoNotificacaoDto>> ConsultarGraficoNotificacao()
+        {
+            var dados = await _unitOfWork.NotificaoIntimacaoRepository.ConsultarGraficoNotificacaoAsync();
 
-        
+            return dados
+                .Select(d => new GraficoNotificacaoDto
+                {
+                    Mes = d.Mes,
+                    Tipo = d.Tipo,
+                    Quantidade = d.Quantidade
+                })
+                .OrderBy(d => d.Mes)
+                .ToList();
+        }
+
+
+
+
     }
 
 }

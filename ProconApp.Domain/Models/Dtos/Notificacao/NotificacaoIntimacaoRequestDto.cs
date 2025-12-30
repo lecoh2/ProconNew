@@ -16,8 +16,9 @@ namespace ProconApp.Domain.Models.Dtos.Notificacao
         public Guid? IdUsuario { get; set; }
         public TipoNotificacao? TipoNotificacao { get; set; }
         public string? Texto { get; set; }
-        public string? NumeroProcesso { get; set; }       
-        public DateTime? DataCadastro { get; set; }
+        public string? NumeroProcesso { get; set; } 
+        public string? AnoProcesso { get; set; }
+        
        
 
         #region 

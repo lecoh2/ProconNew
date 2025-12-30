@@ -18,5 +18,7 @@ namespace ProconApp.Domain.Models.Entities
         // Relacionamento N:N
         public ICollection<GrupoArtigosAtendimento> GrupoArtigosAtendimento { get; set; }
             = new List<GrupoArtigosAtendimento>();
+        public ICollection<GrupoArtigosDenuncia> GrupoArtigosDenuncia { get; set; }
+         = new List<GrupoArtigosDenuncia>();
     }
 }

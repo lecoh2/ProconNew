@@ -203,7 +203,7 @@ namespace ProconApp.Domain.Services
             await _unitOfWork.BeginTransactionAsync();
 
             try
-            {              
+            {
 
                 var atendimento = await _unitOfWork.AtendimentoRepository.GetById(request.IdAtendimento.Value);
 
@@ -216,7 +216,7 @@ namespace ProconApp.Domain.Services
                 if (usuario == null)
                     throw new ApplicationException("Usuário informado não encontrado.");
 
-           
+
 
                 // Criar ControleReclamacao com código e ano
                 var controle = _mapper.Map<ControleReclamacao>(request);
@@ -240,6 +240,16 @@ namespace ProconApp.Domain.Services
                 reclamacao.IdAtendimento = atendimento.IdAtendimento;
                 reclamacao.IdUsuario = usuario.IdUsuario;
                 reclamacao.Finalizar = (int?)Finalizar.Nao;
+                reclamacao.DataReclamacao = DateTime.Now;
+
+                if (!string.IsNullOrWhiteSpace(reclamacao.Descricao))
+                {
+                    // Substitui tanto \r\n (Windows) quanto \n (Linux/Mac) por <br>
+                    reclamacao.Descricao = reclamacao.Descricao
+                        .Replace("\r\n", "<br>")
+                        .Replace("\n", "<br>")
+                        .Replace("\r", "<br>");
+                }
                 await _unitOfWork.ReclamacaoRepository.AddAsync(reclamacao);
 
 
@@ -281,26 +291,64 @@ namespace ProconApp.Domain.Services
             }
         }
         //reclamao com paginação
-        public async Task<PagedResult<ReclamacaoResponseDto>> ConsultarReclamacaoComPaginacao(int pageNumber, int pageSize)
+        //public async Task<PagedResult<ReclamacaoResponseDto>> ConsultarReclamacaoComPaginacao(int pageNumber, int pageSize)
+        //{
+        //    try
+        //    {
+        //        var paged = await _unitOfWork.ReclamacaoRepository.GetReclamacaoCompletaComPaginacaoAsync(pageNumber, pageSize);
+
+        //        if (paged == null || !paged.Items.Any())
+        //            throw new InvalidOperationException("Nenhuma reclamação encontrada.");
+
+        //        return paged;
+        //    }
+        //    catch (InvalidOperationException)
+        //    {
+        //        throw;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new ApplicationException("Erro ao consultar reclamação.", ex);
+        //    }
+        //}
+
+        public async Task<PagedResult<ReclamacaoResponseDto>> ConsultarReclamacaoComPaginacao(
+int pageNumber,
+int pageSize,
+string? searchTerm = null)  // adiciona searchTerm
         {
             try
             {
-                var paged = await _unitOfWork.ReclamacaoRepository.GetReclamacaoCompletaComPaginacaoAsync(pageNumber, pageSize);
+                // chama o repositório passando os parâmetros de paginação e filtro
+                var paged = await _unitOfWork.ReclamacaoRepository
+                    .GetReclamacaoCompletoComPaginacaoAsync(pageNumber, pageSize, searchTerm);
 
+                // se não houver resultados, retorna um PagedResult vazio
                 if (paged == null || !paged.Items.Any())
-                    throw new InvalidOperationException("Nenhuma reclamação encontrada.");
+                {
+                    return new PagedResult<ReclamacaoResponseDto>
+                    {
+                        Items = new List<ReclamacaoResponseDto>(),
+                        TotalCount = 0,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
 
                 return paged;
             }
             catch (InvalidOperationException)
             {
+                // propaga exceção específica
                 throw;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException("Erro ao consultar reclamação.", ex);
+                // mantém log/throw
+                throw new ApplicationException("Erro ao consultar o Reclamação.", ex);
             }
         }
+
 
         public async Task<MemoryStream> ObterRelatorioReclamacao(int codigo, string anoBase)
         {
@@ -310,23 +358,23 @@ namespace ProconApp.Domain.Services
                 throw new Exception("Reclamação não encontrada");
 
             // Limpa o HTML gerado pelo Quill Editor
-            var htmlLimpo = FunctionsHelper.LimparHtmlQuill(reclamacaoDto.Descricao);
+            //var htmlLimpo = FunctionsHelper.LimparHtmlQuill(reclamacaoDto.Descricao);
 
             // Converte o HTML limpo para formato compatível com FastReport
-            var htmlFormatado = FunctionsHelper.ConverterHtmlParaFastReport(htmlLimpo);
+            //var htmlFormatado = FunctionsHelper.ConverterHtmlParaFastReport(htmlLimpo);
 
             // Cria o objeto Reclamacao preenchendo com o HTML formatado e outras propriedades se necessário
-            var reclamacao = new Reclamacao
-            {
-                // Exemplo: Codigo = reclamacaoDto.Codigo, // Descomente se quiser copiar outros campos
-                Descricao = htmlFormatado,
-                // Copie outras propriedades conforme sua classe
-            };
-
+            // var reclamacao = new Reclamacao
+            // {
+            // Exemplo: Codigo = reclamacaoDto.Codigo, // Descomente se quiser copiar outros campos
+            //   Descricao = htmlFormatado,
+            // Copie outras propriedades conforme sua classe
+            // };
+            reclamacaoDto.Descricao = reclamacaoDto.Descricao?.Replace("\r\n", "<br>").Replace("\n", "<br>");
             var report = new Report();
             report.Load("Reports/Reclamacao.frx");
 
-            report.RegisterData(new List<Reclamacao> { reclamacao }, "Reclamacao");
+            report.RegisterData(new[] { reclamacaoDto }, "Reclamacao");
             report.GetDataSource("Reclamacao").Enabled = true;
 
             report.SetParameterValue("Codigo", codigo);

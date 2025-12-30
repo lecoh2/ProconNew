@@ -1,4 +1,5 @@
 ﻿using ProconApp.Domain.Models.Dtos.Nivel;
+using ProconApp.Domain.Models.Dtos.Setores;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,5 +18,6 @@ namespace ProconApp.Domain.Contracts.Services
         Task<NivelRequestDto> Alterar(Guid id, NivelRequestDto request);
         // Novo método com ordenação
         Task<List<NivelResponseDto>> ConsultarNivelOrdem();
+        Task<List<NivelResponseDto>> ConsultarNivelPorNome(string nomeSetor);
     }
 }

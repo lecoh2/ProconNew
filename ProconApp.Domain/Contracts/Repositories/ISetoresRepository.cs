@@ -9,6 +9,8 @@ namespace ProconApp.Domain.Contracts.Repositories
 {
     public interface ISetoresRepository : IBaseRepository<Setor, Guid>
     {
+        Task<Setor> GetById(Guid idUsuario);
         Setor? SetoresInUse(string nomeSexo);
+        Task<List<Setor>> GetSetoresPorNomeAsync(string nome);
     }
 }

@@ -22,14 +22,10 @@ namespace ProconApp.Domain.Models.Dtos.usuario
         [Required(ErrorMessage = "Por favor, informe a sua senha.")]
 
         public string? Senha { get; set; }
-        public DateTime? DatatCadastro { get; set; }     
-       // public Guid IdPessoa { get; set; }
+        public DateTime? DatatCadastro { get; set; }    
+        public Guid IdPessoa { get; set; }
         [JsonIgnore]
-        public PessoaFisica? Pessoa { get; set; }
-        // public Status? Status { get; set; }
-        // public ICollection<GrupoAcesso> GrupoAcessos { get; set; }
-       // public ICollection<GrupoSetoresRequestDto> GrupoSetores { get; set; }
-        //public ICollection<GrupoNiveisRequestDto> GrupoNiveis { get; set; }
+        public PessoaFisica? Pessoa { get; set; }     
 
         public List<GrupoSetoresRequestDto>? GrupoSetores { get; set; } 
         public List<GrupoNiveisRequestDto>? GrupoNiveis { get; set; } 

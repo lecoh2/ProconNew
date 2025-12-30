@@ -106,6 +106,37 @@ namespace ProconApp.Api.Controllers
             }
         }
 
+        [HttpGet("consultar-audiencia-paginacao")]
+        public async Task<IActionResult> ConsultarReclamacaoPaginacao(
+       [FromQuery] int pageNumber = 1,
+       [FromQuery] int pageSize = 10,
+       [FromQuery] string? searchTerm = null)  // novo parâmetro opcional para pesquisa
+        {
+            try
+            {
+                // validação simples
+                pageNumber = pageNumber <= 0 ? 1 : pageNumber;
+                pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100); // limitar pageSize máximo, ex: 100
+
+                // chama o serviço com o searchTerm
+                var audienciaoPaged = await _audienciaDomainService.ConsultarAudienciaComPaginacao(pageNumber, pageSize, searchTerm);
+
+                return Ok(audienciaoPaged);
+            }
+            catch (ApplicationException e)
+            {
+                return BadRequest(new { message = e.Message });
+            }
+            catch (InvalidOperationException e)
+            {
+                return NotFound(new { message = e.Message });
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, new { message = "Erro interno no servidor.", detalhes = e.Message });
+            }
+        }
+
         [HttpPut("atualizar-audiencia/{id}")]
         public async Task<IActionResult> AtualizarAudiencia(Guid id, AudienciaUpdateRequestDto request)
         {

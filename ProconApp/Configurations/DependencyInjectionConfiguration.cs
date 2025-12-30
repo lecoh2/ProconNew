@@ -15,11 +15,18 @@ namespace ProconApp.Api.Configurations
         public static void Configure(IServiceCollection services)
         {
             services.AddTransient<IJwtTokenService, JwtTokenService>();
+            services.AddTransient<IFailedLoginAttemptRepository, FailedLoginAttemptRepository>();
+
 
             // Registrar o IUSuarioRepository
             services.AddTransient<IUsuarioRepository, UsuarioRepository>();
             // Registrar o IUsuarioDomainService
             services.AddTransient<IUsuarioDomainService, UsuarioDomainService>();
+
+            // Registrar o IUSuarioRepository
+            services.AddTransient<ILoginHistoryRepository, LoginHistoryRepository>();
+            // Registrar o IUsuarioDomainService
+     
             // Registrar o ISexoRepository
             services.AddTransient<ISexoRepository, SexoRepository>();
             // Registrar o ISexoDomainService
@@ -42,15 +49,19 @@ namespace ProconApp.Api.Configurations
             services.AddTransient<IEnderecoRepository, EnderecoRepository>();
 
             // Registrar o IGrupoAcessoDomainService
-          // services.AddTransient<IGrupoAcessoDomainService, GrupoAcessoDomainService>();
-            services.AddTransient<IGrupoSeroresRepository, GrupoSetoresRepository>();
+            // services.AddTransient<IGrupoAcessoDomainService, GrupoAcessoDomainService>();
+            services.AddTransient<IGrupoSetoresDomainService, GrupoSetoresDomainService>();
+            services.AddTransient<IGrupoSetoresRepository, GrupoSetoresRepository>();
+
+            services.AddTransient<IGrupoNiveisDomainService, GrupoNivelDomainService>();
             services.AddTransient<IGrupoNiveisRepository, GrupoNiveisRepository>();
 
+            services.AddTransient<IFotosDomainServices, FotosDomainService>();
+            services.AddTransient<IFotosRepository, FotosRepository>();
 
-            services.AddTransient<ITipoTriagemRepository, TipoTriagemRepository>();
-            services.AddTransient<ITipoTriagemDomainService, TipoTriagemDomainService>();
-            services.AddTransient<ITriagemRepository, TriagemRepository>();
-            services.AddTransient<ITriagemDomainService, TriagemDomainService>();
+
+            services.AddTransient<IDenunciaRepository, DenunciaRepository>();
+            services.AddTransient<IDenunciaDomainService, DenunciaDomainService>();
 
             services.AddTransient<IReclamacaoRepository, ReclamacaoRepository>();
             services.AddTransient<IReclamacaoDomainService, ReclamacaoDomainService>();
@@ -64,8 +75,17 @@ namespace ProconApp.Api.Configurations
             services.AddTransient<IGrupoReclamandasAtendimentoRepository, GrupoReclamadasAtendimentoRepository>();
             services.AddTransient<IGrupoReclamandasAtendimentoDomainService, GrupoReclamadaAtendimentoDomainService>();
 
+            services.AddTransient<IGrupoReclamadasDenunciaRepository, GrupoReclamadasDenunciaRepository>();
+            services.AddTransient<IGrupoReclamadasDenunciaDomainService, GrupoReclamadasDenunciaDomainService>();
+
             services.AddTransient<IGrupoReclamantesAtendimentoRepository, GrupoReclamantesAtendimentoRepository>();
             services.AddTransient<IGrupoReclamantesAtendimentoDomainService, GrupoReclamantesAtendimentoDomainService>();
+
+            services.AddTransient<IGrupoReclamantesAtendimentoPJRepository, GrupoReclamantesAtendimentoPJRepository>();
+            services.AddTransient<IGrupoReclamantesAtendimentoPJDomainService, GrupoReclamantesAtendimentoPJDomainService>();
+
+            services.AddTransient<IGrupoReclamantesDenunciaRepository, GrupoReclamantesDenunciaRepository>();
+            services.AddTransient<IGrupoReclamantesDenunciaDomainService, GrupoReclamantesDenunciaDomainService>();
 
             services.AddTransient<IAcordosRepository, AcordosRepository>();
             services.AddTransient<IAcordoDomainService, AcordosDomainService>();
@@ -89,8 +109,8 @@ namespace ProconApp.Api.Configurations
             services.AddTransient<INotificacaoIntimacaoDomainService, NotificacaoIntimacaoDomainService>();
 
 
-            services.AddTransient<ITriagemHistoricoRepository, TriagemHistoricoRepository>();
-            services.AddTransient<ITriagemHistoricoDomainService, TriagemHistoricoDomainService>();
+            services.AddTransient<IDenunciaHistoricoRepository, DenunciaHistoricoRepository>();
+            services.AddTransient<IDenunciaHistoricoDomainService, DenunciaHistoricoDomainService>();
 
             services.AddTransient<IPessoaHistoricoRepository, PessoaHistoricoRepository>();
             services.AddTransient<IPessoaHistoricoDomainService, PessoaHistoricoDomainService>();
@@ -104,6 +124,8 @@ namespace ProconApp.Api.Configurations
             services.AddTransient<IGrupoArtigoAtendimentoRepository, GrupoArtigoAtendimentoRepository>();
             services.AddTransient<IGrupoArtigoAtendimentoDomainService, GrupoArtigoAtendimentoDomainService>();
 
+            services.AddTransient<IGrupoArtigoDenunciaRepository, GrupoArtigoDenunciaRepository>();
+            services.AddTransient<IGrupoArtigoDenunciaDomainService, GrupoArtigoDenunciaDomainService>();
 
             services.AddTransient<IAtendimentoHistoricoRepository, AtendimentoHistoricoRepository>();
             services.AddTransient<IAtendimentoHistoricoDomainService, AtendimentoHistoricoDomainService>();
@@ -133,8 +155,9 @@ namespace ProconApp.Api.Configurations
             services.AddTransient<INotificacaoIntimacaoHistoricoRepository, NotificacaoIntimacaoHistoricoRepository>();
             services.AddTransient<INotificacaoIntimacaoHistoricoDomainService, NotificacaoIntimacaoHistoricoDomainService>();
 
-            services.AddTransient<ILocaisRepository,LocaisRepository>();
+            services.AddTransient<ILocaisRepository, LocaisRepository>();
             services.AddTransient<ILocaisDomainService, LocaisDomainService>();
+
 
 
         }

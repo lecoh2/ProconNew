@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace ProconApp.Domain.Models.Dtos.Usuario
@@ -15,5 +16,7 @@ namespace ProconApp.Domain.Models.Dtos.Usuario
       
         [Required(ErrorMessage = "Por favor, informe a sua senha.")]
         public string? Senha { get; set; }
+        // 🔹 Preenchido automaticamente pelo controller
+
     }
 }

@@ -26,6 +26,7 @@ namespace ProconApp.Domain.Models.Dtos.Reclamacao
         public string? AnoBaseAtendimento { get; set; }
         public Guid? IdControleReclamacao { get; set; }
         public Guid? IdAtendimento { get; set; }
+        public Guid? IdUsuario { get; set; }
         public string? Descricao { get; set; }
         public DateTime? DataAudiencia { get; set; }
         public DateTime? DataReclamacao { get; set; }
@@ -60,6 +61,7 @@ namespace ProconApp.Domain.Models.Dtos.Reclamacao
         public string? UsuarioAtendimento { get; set; }
         //public List<string> Representantes { get; set; } = new();
         //public List<string> CnpjRepresentantes { get; set; } = new();
+   
         public bool JaVirouAudiencia { get; set; }
     }
 }

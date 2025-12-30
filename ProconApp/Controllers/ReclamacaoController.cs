@@ -77,18 +77,49 @@ namespace ProconApp.Api.Controllers
             }
         }
 
+        //[HttpGet("consultar-reclamacao-paginacao")]
+        //public async Task<IActionResult> ConsultarReclamacaoComPaginacao([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        //{
+        //    try
+        //    {
+        //        pageNumber = pageNumber <= 0 ? 1 : pageNumber;
+        //        pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100);
+
+        //        var reclamacaoPaged = await _reclamacaoDomainService.ConsultarReclamacaoComPaginacao(pageNumber, pageSize);
+
+        //        Response.Headers.Add("X-Total-Count", reclamacaoPaged.TotalCount.ToString());
+        //        Response.Headers.Add("X-Total-Pages", reclamacaoPaged.TotalPages.ToString());
+
+        //        return Ok(reclamacaoPaged);
+        //    }
+        //    catch (ApplicationException e)
+        //    {
+        //        return BadRequest(new { message = e.Message });
+        //    }
+        //    catch (InvalidOperationException e)
+        //    {
+        //        return NotFound(new { message = e.Message });
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        return StatusCode(500, new { message = "Erro interno no servidor.", detalhes = e.Message });
+        //    }
+        //}
+
         [HttpGet("consultar-reclamacao-paginacao")]
-        public async Task<IActionResult> ConsultarReclamacaoComPaginacao([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> ConsultarReclamacaoPaginacao(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? searchTerm = null)  // novo parâmetro opcional para pesquisa
         {
             try
             {
+                // validação simples
                 pageNumber = pageNumber <= 0 ? 1 : pageNumber;
-                pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100);
+                pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100); // limitar pageSize máximo, ex: 100
 
-                var reclamacaoPaged = await _reclamacaoDomainService.ConsultarReclamacaoComPaginacao(pageNumber, pageSize);
-
-                Response.Headers.Add("X-Total-Count", reclamacaoPaged.TotalCount.ToString());
-                Response.Headers.Add("X-Total-Pages", reclamacaoPaged.TotalPages.ToString());
+                // chama o serviço com o searchTerm
+                var reclamacaoPaged = await _reclamacaoDomainService.ConsultarReclamacaoComPaginacao(pageNumber, pageSize, searchTerm);
 
                 return Ok(reclamacaoPaged);
             }

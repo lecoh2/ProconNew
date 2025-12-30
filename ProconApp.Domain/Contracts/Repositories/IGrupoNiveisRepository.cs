@@ -9,5 +9,7 @@ namespace ProconApp.Domain.Contracts.Repositories
 {
     public interface IGrupoNiveisRepository : IBaseRepository<GrupoNiveis, Guid>
     {
+        Task<GrupoNiveis> GetByIdUsuarioIdNivel(Guid idUsuario, Guid idNivel);
+        Task<GrupoNiveis> ExistUsuarioNivelAsync(Guid idUsuario, Guid idNivel);
     }
 }

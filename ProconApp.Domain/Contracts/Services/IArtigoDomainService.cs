@@ -13,6 +13,8 @@ namespace ProconApp.Domain.Contracts.Services
     {
         Task<ArtigoResponseDto> Criar(ArtigoRequestDto resquest);
         Task<List<ArtigoResponseDto>> ConsultarArtigoOrdem();
-        Task<ArtigoRequestDto> Alterar(Guid id, ArtigoRequestDto request);
+        Task<List<ArtigoResponseDto>> ConsultarArtigo();
+        Task<ArtigoResponseDto> ConsultarArtigoPorId(Guid id);
+        Task<ArtigoRequestDto> Alterar(Guid id, ArtigoRequestDto request); 
     }
 }

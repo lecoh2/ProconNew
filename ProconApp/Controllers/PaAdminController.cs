@@ -67,7 +67,7 @@ namespace ProconApp.Api.Controllers
                 return StatusCode(500, new { message = "Erro interno no servidor.", detalhes = e.Message }); // HTTP 500
             }
         }
-        [HttpPut("atualizar-PaAdmin/{id}")]
+        [HttpPut("atualizar-paadmin/{id}")]
         public async Task<IActionResult> AtualizarPaAdmin(Guid id, PaAdminUpdateRequestDto request)
         {
             try
@@ -145,6 +145,31 @@ namespace ProconApp.Api.Controllers
                     Inner = e.InnerException?.Message
                 });
             }
+        }
+
+        [HttpGet("consultar-pa-por-id/{id}")]
+        public async Task<IActionResult> ConsultarPaPorId(Guid id)
+        {
+            try
+            {
+                var paAdmin = await _paAdminDomainService.ConsultarPaAdmin(id);
+
+                return Ok(paAdmin); // HTTP 200
+            }
+            catch (ApplicationException e)
+            {
+                return BadRequest(new { message = e.Message }); // HTTP 400
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, new { message = "Erro interno no servidor.", detalhes = e.Message }); // HTTP 500
+            }
+        }
+        [HttpGet("consultar-graficos-barra-pa")]
+        public async Task<IActionResult> ConsultarGraficoBarraReclamacao()
+        {
+            var resultado = await _paAdminDomainService.ConsultarGraficoBarraPa();
+            return Ok(resultado);
         }
     }
 }

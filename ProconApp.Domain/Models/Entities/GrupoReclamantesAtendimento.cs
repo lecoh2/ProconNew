@@ -12,7 +12,8 @@ namespace ProconApp.Domain.Models.Entities
         public Guid IdReclamante { get; set; }
         public Guid IdAtendimento { get; set; }
 
-        public PessoaFisica? PessoaFisica { get; set; }       
-        public Atendimento? Atendimento{ get; set; }
+        public PessoaFisica? PessoaFisica { get; set; }     
+        public Atendimento Atendimento { get; set; } = null!;
+
     }
 }

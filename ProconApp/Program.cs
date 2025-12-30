@@ -5,13 +5,30 @@ using ProconApp.Domain.Mappings;
 using ProconApp.Infra.Data.Extensions;
 using ProconApp.Infra.Data.Repositories;
 using FastReport.Data;
+using Microsoft.Extensions.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
+// Carrega appsettings.json + appsettings.{Ambiente}.json (ex: Production, Development, etc.)
+builder.Configuration
+    .SetBasePath(Directory.GetCurrentDirectory())
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
+    .AddEnvironmentVariables();
+
+// Log pra confirmar qual arquivo está sendo usado
+Console.WriteLine($">>> Ambiente atual: {builder.Environment.EnvironmentName}");
+
 
 // Configuração do FastReport
 FastReport.Utils.RegisteredObjects.AddConnection(typeof(MsSqlDataConnection));
 
-// Add services to the container.
+// ===== Logging =====
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.SetMinimumLevel(LogLevel.Debug);
+// ===================
+
+// Add services to the container
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -24,31 +41,34 @@ DependencyInjectionConfiguration.Configure(builder.Services);
 JwtConfiguration.Configure(builder.Services);
 CorsConfiguration.Configure(builder.Services);
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(300); // qualquer IP da máquina
+});
+
 // Adiciona AutoMapper
 builder.Services.AddAutoMapper(typeof(ProfileMap));
-//builder.Services.AddControllers()
-//    .AddJsonOptions(options =>
-//    {
-//        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.Preserve;
-//    });
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Configure o pipeline HTTP
+// Rodando no IIS, habilitamos Swagger para todos os ambientes
+app.UseSwagger();
+app.UseSwaggerUI(options =>
 {
-    app.UseSwagger();  // Ativa o Swagger
-    app.UseSwaggerUI(options =>
-    {
-        app.UseSwagger();
-        app.UseSwaggerUI();
-    });
-}
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "ProconApp API V1");
+});
 
-app.UseAuthorization(); 
+// ======= Ajuste para IIS .NET 9 =======
+// Comentei UseHttpsRedirection enquanto não tiver HTTPS configurado no IIS
+// app.UseHttpsRedirection();
 
-app.UseHttpsRedirection();
-app.MapControllers();
+app.UseStaticFiles();
+app.UseAuthorization();
 app.UseCors(CorsConfiguration.PolicyName);
+
+app.MapControllers();
 app.Run();
 
+// Para testes e integração com WebApplicationFactory
 public partial class Program { }

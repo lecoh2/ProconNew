@@ -2,6 +2,7 @@
 using ProconApp.Domain.Contracts.Repositories;
 using ProconApp.Domain.Contracts.Services;
 using ProconApp.Domain.Models.Dtos.Nivel;
+using ProconApp.Domain.Models.Dtos.Setores;
 using ProconApp.Domain.Models.Entities;
 using ProconApp.Domain.Models.Enums;
 using System;
@@ -81,7 +82,6 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
-
         public async Task<List<NivelResponseDto>> ConsultarNivel()
         {
             await _unitOfWork.BeginTransactionAsync();
@@ -134,8 +134,20 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
-
-
+        public async Task<List<NivelResponseDto>> ConsultarNivelPorNome(string? nome)
+        {
+            try
+            {
+                var nivel = await _unitOfWork.NivelRepository.GetNivelPorNomeAsync(nome);
+                var response = _mapper.Map<List<NivelResponseDto>>(nivel);
+                return response;
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+        }
     }
 }
 

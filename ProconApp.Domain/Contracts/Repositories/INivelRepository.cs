@@ -8,9 +8,11 @@ using System.Threading.Tasks;
 namespace ProconApp.Domain.Contracts.Repositories
 {
     public interface INivelRepository : IBaseRepository<Niveis, Guid>
-    {       
-            Niveis? GetById(Guid IdNivel);
-            Niveis? NivelInUse(string nomeNivel);
-      
+    {
+        Niveis? GetById(Guid IdNivel);
+        Task<Niveis> GetByIdSetor(Guid idNivel);
+        Niveis? NivelInUse(string nomeNivel);
+        Task<List<Niveis>> GetNivelPorNomeAsync(string nome);
+
     }
 }

@@ -7,6 +7,7 @@ using ProconApp.Domain.Helpers;
 using ProconApp.Domain.Models.Dtos.AtaAudiencia;
 using ProconApp.Domain.Models.Dtos.Atendimento;
 using ProconApp.Domain.Models.Dtos.Graficos;
+using ProconApp.Domain.Models.Dtos.paginacao;
 using ProconApp.Domain.Models.Dtos.Reclamacao;
 using ProconApp.Domain.Models.Entities;
 using ProconApp.Domain.Models.Enums;
@@ -115,13 +116,19 @@ namespace ProconApp.Domain.Services
                 audiencia.IdAcordo = acordo.IdAcordo;
                 audiencia.IdUsuario = usuario.IdUsuario;
                 audiencia.DataCadastro = DateTime.Now;
+                if (!string.IsNullOrWhiteSpace(audiencia.Fato))
+                {
+                    // Substitui tanto \r\n (Windows) quanto \n (Linux/Mac) por <br>
+                    audiencia.Fato = audiencia.Fato
+                        .Replace("\r\n", "<br>")
+                        .Replace("\n", "<br>")
+                        .Replace("\r", "<br>");
+                }
 
                 if (acordo.NomeAcordo == "Nova Audiência")
                 {
                     audiencia.DataFinal = request.DataFinal;
                     audiencia.Hora = request.Hora;
-
-
                 }
 
                 // Cálculo automático de DataFinal considerando dias úteis ou corridos
@@ -427,15 +434,17 @@ namespace ProconApp.Domain.Services
                 throw new Exception("Audiência não encontrada");
 
             // Limpa o HTML
-            audienciaDto.Fato = FunctionsHelper.ConverterHtmlParaFastReport(
-                FunctionsHelper.LimparHtmlQuill(audienciaDto.Fato)
-            );
+            //audienciaDto.Fato = FunctionsHelper.ConverterHtmlParaFastReport(
+            //    FunctionsHelper.LimparHtmlQuill(audienciaDto.Fato)
+            //);
+            audienciaDto.Fato = audienciaDto.Fato?.Replace("\r\n", "<br>").Replace("\n", "<br>");
+
 
             var report = new Report();
             report.Load("Reports/Audiencia.frx");
 
             // Aqui passamos o DTO como lista, igual ao atendimento
-            report.RegisterData(new List<AudienciaResponseDto> { audienciaDto }, "Audiencia");
+            report.RegisterData(new [] { audienciaDto }, "Audiencia");
             report.GetDataSource("Audiencia").Enabled = true;
 
             report.SetParameterValue("Codigo", codigo);
@@ -511,6 +520,43 @@ namespace ProconApp.Domain.Services
             }
 
             return resultado;
+        }
+
+        public async Task<PagedResult<AudienciaResponseDto>> ConsultarAudienciaComPaginacao(
+int pageNumber,
+int pageSize,
+string? searchTerm = null)  // adiciona searchTerm
+        {
+            try
+            {
+                // chama o repositório passando os parâmetros de paginação e filtro
+                var paged = await _unitOfWork.AtaAudienciaRepository
+                    .GetAudienciaCompletoComPaginacaoAsync(pageNumber, pageSize, searchTerm);
+
+                // se não houver resultados, retorna um PagedResult vazio
+                if (paged == null || !paged.Items.Any())
+                {
+                    return new PagedResult<AudienciaResponseDto>
+                    {
+                        Items = new List<AudienciaResponseDto>(),
+                        TotalCount = 0,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
+
+                return paged;
+            }
+            catch (InvalidOperationException)
+            {
+                // propaga exceção específica
+                throw;
+            }
+            catch (Exception ex)
+            {
+                // mantém log/throw
+                throw new ApplicationException($"Erro ao consultar a Audiência: {ex.Message}", ex);
+            }
         }
 
     }

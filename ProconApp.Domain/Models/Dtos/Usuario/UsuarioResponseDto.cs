@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using ProconApp.Domain.Models.Dtos.Fotos;
 using ProconApp.Domain.Models.Dtos.GrupoAcesso;
 using ProconApp.Domain.Models.Dtos.GrupodeSetores;
 using ProconApp.Domain.Models.Dtos.Pessoa;
@@ -18,17 +19,22 @@ namespace ProconApp.Domain.Models.Dtos.usuario
        
         public string? Login { get; set; }
         public string? NomeUsuario { get; set; }
+        public string? Email { get; set; }
+        public string? Endereco { get; set; }
+        public string? Telefone { get; set; }
+        public string? Genero { get; set; }
         public string? Senha { get; set; }
-        public DateTime? DatatCadastro { get; set; }
-        public DateTime? DatatAtualizacao { get; set; }
+        public DateTime? DataCadastro { get; set; }
+        public DateTime? DataAtualizacao { get; set; }
+   
         public Guid IdPessoa { get; set; }
         [JsonIgnore]
         public PessoaFisica? Pessoa { get; set; }
         [JsonIgnore]
         public PessoaFisica? Reclamante { get; set; }
-        public Status? Status { get; set; }
-        // public ICollection<GrupoAcesso> GrupoAcessos { get; set; }
-        //public PessoaFisicaResponseDto? Pessoa { get; set; } // ou PessoaJuridicaResponseDto, se for o caso
+     
+        public FotosResponseDto? Fotos{ get; set; }
+        public Status? Status { get; set; }       
         public List<GrupoSetoresResponseDto> GrupoSetores { get; set; }
         public List<GrupoNiveisResponseDto> GrupoNiveis { get; set; }
     }

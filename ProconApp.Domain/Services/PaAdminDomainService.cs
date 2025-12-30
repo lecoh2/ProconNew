@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Formatters;
 using ProconApp.Domain.Contracts.Repositories;
 using ProconApp.Domain.Contracts.Services;
 using ProconApp.Domain.Helpers;
+using ProconApp.Domain.Models.Dtos.Graficos;
 using ProconApp.Domain.Models.Dtos.PaAdmin;
 using ProconApp.Domain.Models.Dtos.Reclamacao;
 using ProconApp.Domain.Models.Entities;
@@ -50,10 +51,7 @@ namespace ProconApp.Domain.Services
         }
 
 
-        public Task<PaAdminResponseDto> ConsultarPaAdmin(Guid id)
-        {
-            throw new NotImplementedException();
-        }
+   
 
         public async Task<PaAdminResponseDto> Criar(PaAdminRequestDto request)
         {
@@ -143,7 +141,7 @@ namespace ProconApp.Domain.Services
 
                 var dadosAntes = new
                 {
-                
+                   paAdminAntes.PaNumero,
                     paAdminAntes.Ano,
                     ControleReclamacao = paAdminAntes.Reclamacao?.ControleReclamacao != null ? new
                     {
@@ -152,7 +150,8 @@ namespace ProconApp.Domain.Services
                     } : null,
                     Locais = paAdminAntes.Locais != null ? new
                     {
-                        paAdminAntes.Locais.IdLocais
+                        paAdminAntes.Locais.IdLocais,
+                        paAdminAntes.Locais.NomeLocalizacao,
                     } : null,
                     Usuario = usuario != null ? new
                     {
@@ -183,7 +182,8 @@ namespace ProconApp.Domain.Services
                     } : null,
                     Locais = paAdmin.Locais != null ? new
                     {
-                        paAdmin.Locais.IdLocais
+                        paAdmin.Locais.IdLocais,
+                        paAdmin.Locais.NomeLocalizacao,
                     } : null,
                     Usuario = usuario != null ? new
                     {
@@ -225,7 +225,6 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
-
         public async Task<ReclamacaoResponseDto> ConsultarReclamacaPa(int codigo, string anoBase)
         {
             try
@@ -248,6 +247,55 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
+
+        public async Task<PaAdminResponseDto> ConsultarPaAdmin(Guid id)
+        {
+            try
+            {
+                var paAdmin = await _unitOfWork.PaAdminRepository.GetPaAdminCompletoAsync(id);
+
+                if (paAdmin == null)
+                {
+                    throw new InvalidOperationException("Nenhum Processo Administrativo encontrado.");
+                }
+
+                return paAdmin;
+            }
+            catch (Exception ex)
+            {
+                await _unitOfWork.RollbackAsync();
+                throw new ApplicationException("Erro ao consultar reclamações.", ex);
+            }
+        }
+        public async Task<List<GraficoBarraPaDto>> ConsultarGraficoBarraPa()
+        {
+            var dados = await _unitOfWork.PaAdminRepository.ConsultarGraficoBarraPaAsync();
+
+            // Lista de todos os meses
+            var meses = Enumerable.Range(1, 12);
+
+            // Lista de tipos existentes
+            var tipos = dados.Select(d => d.Tipo).Distinct();
+
+            var resultado = new List<GraficoBarraPaDto>();
+
+            foreach (var tipo in tipos)
+            {
+                foreach (var mes in meses)
+                {
+                    var item = dados.FirstOrDefault(d => d.Mes == mes);
+                    resultado.Add(new GraficoBarraPaDto
+                    {
+                        Mes = mes,
+                       //Tipo = tipo.ToString(), // converte int para string
+                        Quantidade = item?.Quantidade ?? 0
+                    });
+                }
+            }
+
+            return resultado;
+        }
+
     }
-    }
+}
 

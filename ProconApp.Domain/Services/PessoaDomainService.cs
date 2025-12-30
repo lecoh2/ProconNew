@@ -3,6 +3,7 @@ using Newtonsoft.Json;
 using ProconApp.Domain.Contracts.Repositories;
 using ProconApp.Domain.Contracts.Services;
 using ProconApp.Domain.Helpers;
+using ProconApp.Domain.Models.Dtos.Atendimento;
 using ProconApp.Domain.Models.Dtos.Nivel;
 using ProconApp.Domain.Models.Dtos.paginacao;
 using ProconApp.Domain.Models.Dtos.Pessoa;
@@ -40,10 +41,10 @@ namespace ProconApp.Domain.Services
 
             if (await _unitOfWork.PessoaRepository.CpfInUseAsync(request.Cpf))
                 throw new ApplicationException("O CPF informado já está em uso.");
-            if (await _unitOfWork.PessoaRepository.RgInUseAsync(request.Rg))
-                throw new ApplicationException("O RG informado já está em uso.");
-            if (await _unitOfWork.PessoaRepository.EmailInUseAsync(request.Email))
-                throw new ApplicationException("O Email informado já está em uso.");
+            //if (await _unitOfWork.PessoaRepository.RgInUseAsync(request.Rg))
+            //    throw new ApplicationException("O RG informado já está em uso.");
+            //if (await _unitOfWork.PessoaRepository.EmailInUseAsync(request.Email))
+            //    throw new ApplicationException("O Email informado já está em uso.");
 
             try
             {
@@ -57,6 +58,10 @@ namespace ProconApp.Domain.Services
                     pessoa.Cpf = FunctionsHelper.RemovePontosTracos(pessoa.Cpf);
                     pessoa.Rg = FunctionsHelper.RemovePontosTracos(pessoa.Rg);
                     pessoa.Telefone = FunctionsHelper.RemovePontosTracosTelefone(pessoa.Telefone);
+                    //  pessoa.Email = string.IsNullOrWhiteSpace(pessoa.Email) ? "" : pessoa.Email;
+                    pessoa.Email = string.IsNullOrWhiteSpace(pessoa.Email)
+                 ? $"nadaconsta_{pessoa.Cpf}@email.com"
+                 : pessoa.Email;
 
                     // Adiciona a pessoa ao repositório e persiste no banco
                     await _unitOfWork.PessoaRepository.AddAsync(pessoa);
@@ -171,23 +176,59 @@ namespace ProconApp.Domain.Services
             }
         }
 
-        public async Task<PagedResult<PessoaFisicaResponseDto>> ConsultarPessoaFisicaCompletaComPaginacaoAsync(
-              int pageNumber,
-              int pageSize,
-              string? searchValue = null,
-              string? sortColumn = null,
-              string? sortDir = null)
-        {
-            var paged = await _unitOfWork.PessoaRepository.GetPessoaFisicaCompletaComPaginacaoAsync(
-                pageNumber, pageSize, searchValue, sortColumn, sortDir);
+        //public async Task<PagedResult<PessoaFisicaResponseDto>> ConsultarPessoaFisicaCompletaComPaginacaoAsync(
+        //      int pageNumber,
+        //      int pageSize,
+        //      string? searchValue = null,
+        //      string? sortColumn = null,
+        //      string? sortDir = null)
+        //{
+        //    var paged = await _unitOfWork.PessoaRepository.GetPessoaFisicaCompletaComPaginacaoAsync(
+        //        pageNumber, pageSize, searchValue, sortColumn, sortDir);
 
-            return paged ?? new PagedResult<PessoaFisicaResponseDto>
+        //    return paged ?? new PagedResult<PessoaFisicaResponseDto>
+        //    {
+        //        Items = new List<PessoaFisicaResponseDto>(),
+        //        TotalCount = 0,
+        //        PageNumber = pageNumber,
+        //        PageSize = pageSize
+        //    };
+        //}
+        public async Task<PagedResult<PessoaFisicaResponseDto>> ConsultarPessoaFisicaCompletaComPaginacaoAsync(
+int pageNumber,
+int pageSize,
+string? searchTerm = null)  // adiciona searchTerm
+        {
+            try
             {
-                Items = new List<PessoaFisicaResponseDto>(),
-                TotalCount = 0,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
+                // chama o repositório passando os parâmetros de paginação e filtro
+                var paged = await _unitOfWork.PessoaRepository
+                    .GetPessoaFisicaCompletaComPaginacaoAsync(pageNumber, pageSize, searchTerm);
+
+                // se não houver resultados, retorna um PagedResult vazio
+                if (paged == null || !paged.Items.Any())
+                {
+                    return new PagedResult<PessoaFisicaResponseDto>
+                    {
+                        Items = new List<PessoaFisicaResponseDto>(),
+                        TotalCount = 0,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
+
+                return paged;
+            }
+            catch (InvalidOperationException)
+            {
+                // propaga exceção específica
+                throw;
+            }
+            catch (Exception ex)
+            {
+                // mantém log/throw
+                throw new ApplicationException("Erro ao consultar o Atendimento.", ex);
+            }
         }
 
 
@@ -241,26 +282,6 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
-
-        public async Task<PagedResult<PessoaJuridicaResponseDto>> ConsultarPessoaJuridicaCompletaComPaginacaoAsync(
-        int pageNumber,
-        int pageSize,
-        string? searchValue = null,
-        string? sortColumn = null,
-        string? sortDir = null)
-        {
-            var paged = await _unitOfWork.PessoaRepository.GetPessoaJuridicaCompletaComPaginacaoAsync(
-                pageNumber, pageSize, searchValue, sortColumn, sortDir);
-
-            return paged ?? new PagedResult<PessoaJuridicaResponseDto>
-            {
-                Items = new List<PessoaJuridicaResponseDto>(),
-                TotalCount = 0,
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            };
-        }
-
         public async Task<PessoaJuridicaResponseDto> ConsultarPessoaJuridicaPorId(Guid? idPessoa)
         {
             if (idPessoa is null || idPessoa == Guid.Empty)
@@ -428,9 +449,9 @@ namespace ProconApp.Domain.Services
                     pessoaAntes.Nome,
                     pessoaAntes.Cnpj,
                     pessoaAntes.InscricaoMunicipal,
-                    pessoaAntes.InscricaoEstadual,                   
+                    pessoaAntes.InscricaoEstadual,
                     pessoaAntes.Email,
-                    pessoaAntes.Telefone,                    
+                    pessoaAntes.Telefone,
                     Endereco = pessoaAntes.Endereco != null ? new
                     {
                         pessoaAntes.Endereco.Logradouro,
@@ -467,10 +488,10 @@ namespace ProconApp.Domain.Services
                     pessoaDepois.Nome,
                     pessoaDepois.Cnpj,
                     pessoaDepois.InscricaoMunicipal,
-                    pessoaDepois.InscricaoEstadual,                   
+                    pessoaDepois.InscricaoEstadual,
                     pessoaDepois.Email,
                     pessoaDepois.Telefone,
-                   
+
                     Endereco = pessoaDepois.Endereco != null ? new
                     {
                         pessoaDepois.Endereco.Logradouro,
@@ -514,6 +535,41 @@ namespace ProconApp.Domain.Services
             }
         }
 
-       
+
+        public async Task<PagedResult<PessoaJuridicaResponseDto>> ConsultarPessoaJuridicaCompletaComPaginacaoAsync(int pageNumber, int pageSize, string? searchTerm = null)
+
+        {
+            try
+            {
+                // chama o repositório passando os parâmetros de paginação e filtro
+                var paged = await _unitOfWork.PessoaRepository
+                    .GetPessoaJuridicaCompletaComPaginacaoAsync(pageNumber, pageSize, searchTerm);
+
+                // se não houver resultados, retorna um PagedResult vazio
+                if (paged == null || !paged.Items.Any())
+                {
+                    return new PagedResult<PessoaJuridicaResponseDto>
+                    {
+                        Items = new List<PessoaJuridicaResponseDto>(),
+                        TotalCount = 0,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
+
+                return paged;
+            }
+            catch (InvalidOperationException)
+            {
+                // propaga exceção específica
+                throw;
+            }
+            catch (Exception ex)
+            {
+                // mantém log/throw
+                throw new ApplicationException("Erro ao consultar o Atendimento.", ex);
+            }
+        }
     }
 }
+

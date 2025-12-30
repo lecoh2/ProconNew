@@ -18,12 +18,9 @@ namespace ProconApp.Domain.Models.Dtos.usuario
         public string? Senha { get; set; }
 
         public DateTime? DatatAtualizacao { get; set; }
-
+        public Guid? IdUsuario { get; set; }
         public Guid IdPessoa { get; set; }
-        [JsonIgnore]
-        public PessoaFisica? Pessoa { get; set; }
-       // public Status? Status { get; set; }
-        public ICollection<GrupoSetoresRequestDto> GrupoSetores{ get; set; }
-        public ICollection<GrupoNiveisRequestDto> GrupoNiveis { get; set; }
+     
+  
     }
 }

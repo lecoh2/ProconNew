@@ -26,7 +26,7 @@ namespace ProconApp.Api.Controllers
                 var artigo = await _artigoDomainService.Criar(dto);
                 return StatusCode(201, new
                 {
-                    mensagem = "Artigo cadastrardo",
+                    mensagem = $"Artigo {artigo.Titulo} cadastrado.",
 
                     response = artigo
                 });
@@ -61,18 +61,55 @@ namespace ProconApp.Api.Controllers
                 return StatusCode(500, new { e.Message });
             }
         }
-
+        [HttpGet("consultar-artigo-por-id/{id}")]
+        public async Task<IActionResult> BuscarPorId(Guid id)
+        {
+            try
+            {
+                var artigo = await _artigoDomainService.ConsultarArtigoPorId(id);
+                return StatusCode(200, artigo);
+            }
+            catch (ApplicationException e)
+            {
+                //HTTP 400 (BAD REQUEST)
+                return StatusCode(400, new { e.Message });
+            }
+            catch (Exception e)
+            {
+                //HTTP 500 (INTERNAL SERVER ERROR)
+                return StatusCode(500, new { e.Message });
+            }
+        }
+        [HttpGet("consultar-artigo")]
+        public async Task<IActionResult> BuscarArtigo()
+        {
+            try
+            {
+                var artigo = await _artigoDomainService.ConsultarArtigo();
+                return StatusCode(200, artigo);
+            }
+            catch (ApplicationException e)
+            {
+                //HTTP 400 (BAD REQUEST)
+                return StatusCode(400, new { e.Message });
+            }
+            catch (Exception e)
+            {
+                //HTTP 500 (INTERNAL SERVER ERROR)
+                return StatusCode(500, new { e.Message });
+            }
+        }
         [HttpPut("atualizar-artigo/{id}")]
         public async Task<IActionResult> Atualizar(Guid id, ArtigoRequestDto request)
         {
             try
             {
-                var nivel = await _artigoDomainService.Alterar(id, request);
+                var artigo = await _artigoDomainService.Alterar(id, request);
                 return StatusCode(201, new
                 {
-                    Mensagem = "Artigo Atualizado",
+                    mensagem = $"Artigo {artigo.Titulo} editado.",
 
-                    response = nivel
+                    response = artigo
                 });
             }
             catch (ApplicationException e)

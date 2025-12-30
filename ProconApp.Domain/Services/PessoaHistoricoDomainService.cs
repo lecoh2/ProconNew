@@ -11,7 +11,6 @@ using ProconApp.Domain.Models.Dtos.ControleTriagem;
 using ProconApp.Domain.Models.Dtos.Endereco;
 using ProconApp.Domain.Models.Dtos.Pessoa;
 using ProconApp.Domain.Models.Dtos.Sexo;
-using ProconApp.Domain.Models.Dtos.TipoTriagem;
 using ProconApp.Domain.Models.Dtos.TriagemHistorico;
 using ProconApp.Domain.Models.Dtos.usuario;
 using ProconApp.Domain.Models.Entities;

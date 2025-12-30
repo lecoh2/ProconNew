@@ -17,6 +17,7 @@ namespace ProconApp.Domain.Models.Entities
         public TipoNotificacao? TipoNotificacao { get; set; }
         public string? Texto { get; set; }
         public string? NumeroProcesso { get; set; }
+        public string? AnoProcesso { get; set; }
         public DateTime? DataCadastro { get; set; }
         public DateTime? DataAtualizacao { get; set; }
         #region 

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+	  <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -20,7 +20,7 @@
     <None Include="Contracts\Repositories\IArtigoRepository.cs" />
     <None Include="Contracts\Repositories\IGrupoReclamadasRepository.cs" />
     <None Include="Models\Dtos\Pessoa\PessoaFisicaUpdateRequestDto.cs" />
-    <None Include="Models\Dtos\Triagem\TriagemUpdateRequestDto.cs" />
+    <None Include="Models\Dtos\Denuncia\DenunciaUpdateRequestDto.cs" />
     <None Include="Models\Entities\Setor.cs" />
   </ItemGroup>
 

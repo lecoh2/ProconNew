@@ -16,7 +16,10 @@ namespace ProconApp.Domain.Contracts.Repositories
         Task<Reclamacao> GetById(Guid idReclamacao);
         Task<Reclamacao> GetByIdControleReclamacao(Guid idReclamacao);
         Task<Reclamacao> GetByIdControleReclamacaoNotificacao(Guid idControleReclamacao);
-        Task<PagedResult<ReclamacaoResponseDto>> GetReclamacaoCompletaComPaginacaoAsync(int pageNumber, int pageSize);
+        //Task<PagedResult<ReclamacaoResponseDto>> GetReclamacaoCompletaComPaginacaoAsync(int pageNumber, int pageSize);
+
+        Task<PagedResult<ReclamacaoResponseDto>> GetReclamacaoCompletoComPaginacaoAsync(
+    int pageNumber, int pageSize, string? searchTerm = null);
         Task<Reclamacao> GetReclamacaoComGrupoReclamacadasAsync(Guid idReclamacao);
         Task<ReclamacaoResponseDto> GetReclamacaoComGrupoReclamantesAsync(Guid idReclamacao);
         Task<List<ReclamacaoResponseDto>> GetReclamacaoCompletaAsync();

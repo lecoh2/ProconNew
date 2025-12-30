@@ -20,8 +20,8 @@ namespace ProconApp.Infra.Data.Mappings
             builder.Property(u => u.IdUsuario).HasColumnName("IDUSUARIO");                    
             builder.Property(u => u.Login).HasColumnName("LOGIN");
             builder.Property(u => u.Senha).HasColumnName("SENHA");
-            builder.Property(u => u.DatatCadastro).HasColumnName("DATACADASTRO");
-            builder.Property(u => u.DatatAtualizacao).HasColumnName("DATAATUALIZACAO");          
+            builder.Property(u => u.DataCadastro).HasColumnName("DATACADASTRO");
+            builder.Property(u => u.DataAtualizacao).HasColumnName("DATAATUALIZACAO");          
             builder.Property(u => u.Status).HasColumnName("STATUS");
             builder.Property(u => u.IdPessoa).HasColumnName("PESSOA_ID").IsRequired();
 

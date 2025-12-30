@@ -13,18 +13,16 @@ namespace ProconApp.Domain.Contracts.Services
         Task<PessoaFisicaResponseDto> ConsultarPessoaFisicaPorId(Guid? idPessoa);
         Task<PessoaJuridicaResponseDto> ConsultarPessoaJuridicaPorId(Guid? idPessoa);
         Task<List<PessoaFisicaResponseDto>> ConsultarPessoaTodasFisica();
+
         Task<PagedResult<PessoaFisicaResponseDto>> ConsultarPessoaFisicaCompletaComPaginacaoAsync(
-      int pageNumber,
-      int pageSize,
-      string? searchValue = null,
-      string? sortColumn = null,
-      string? sortDirection = null);
+int pageNumber,
+int pageSize,
+string? searchTerm = null); // adiciona searchTerm
+
         Task<PagedResult<PessoaJuridicaResponseDto>> ConsultarPessoaJuridicaCompletaComPaginacaoAsync(
-       int pageNumber,
-       int pageSize,
-       string? searchValue = null,
-       string? sortColumn = null,
-       string? sortDirection = null);
+int pageNumber,
+int pageSize,
+string? searchTerm = null); // adiciona searchTerm
         Task<List<PessoaJuridicaResponseDto>> ConsultarPessoaJuridica(string nome);
         Task<List<PessoaJuridicaResponseDto>> ConsultarTodasPessoaJuridica();
         Task<PessoaFisicaUpdateRequestDto> AlterarPessoaFisica(Guid id, PessoaFisicaUpdateRequestDto request);

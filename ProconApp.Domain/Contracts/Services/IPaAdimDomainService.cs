@@ -1,4 +1,5 @@
-﻿using ProconApp.Domain.Models.Dtos.PaAdmin;
+﻿using ProconApp.Domain.Models.Dtos.Graficos;
+using ProconApp.Domain.Models.Dtos.PaAdmin;
 using ProconApp.Domain.Models.Dtos.Reclamacao;
 using System;
 using System.Collections.Generic;
@@ -17,5 +18,6 @@ namespace ProconApp.Domain.Contracts.Services
         Task<PaAdminResponseDto> ConsultarPaAdmin(Guid id);
         Task<PaAdminUpdateRequestDto> AlterarPaAdmin(Guid id, PaAdminUpdateRequestDto request);
         Task<ReclamacaoResponseDto> ConsultarReclamacaPa(int codigo, string anoBase);
+        Task<List<GraficoBarraPaDto>> ConsultarGraficoBarraPa();
     }
 }

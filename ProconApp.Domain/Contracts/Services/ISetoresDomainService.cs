@@ -1,4 +1,5 @@
 ﻿using ProconApp.Domain.Models.Dtos.Nivel;
+using ProconApp.Domain.Models.Dtos.Pessoa;
 using ProconApp.Domain.Models.Dtos.Setores;
 using ProconApp.Domain.Models.Entities;
 using System;
@@ -19,6 +20,7 @@ namespace ProconApp.Domain.Contracts.Services
         Task<List<SetoresResponseDto>> ConsultarSetores();
         Task<SetoresRequestDto> Alterar(Guid id, SetoresRequestDto request);
         Task<List<SetoresResponseDto>> ConsultarSetoresOrdem();
+        Task<List<SetoresResponseDto>> ConsultarSetoresPorNome(string nomeSetor);
 
     }
 }

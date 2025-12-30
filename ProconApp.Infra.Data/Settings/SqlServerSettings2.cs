@@ -12,7 +12,7 @@ namespace ProconApp.Infra.Data.Settings
     /// </summary>
     public class SqlServerSettings2
     {
-        public static string ConnectionString => "Data Source=DESKTOP-J5N1M35;Initial Catalog=ProconDCNEW;Integrated Security=SSPI;TrustServerCertificate=True;";
+        public static string ConnectionString => "Data Source=APP-PREDIAL;Initial Catalog=ProconDCNEW;Integrated Security=SSPI;TrustServerCertificate=True;";
 
 
     }

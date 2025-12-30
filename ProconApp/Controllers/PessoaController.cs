@@ -105,44 +105,34 @@ namespace ProconApp.Api.Controllers
             }
         }
 
-        [HttpGet("consultar-pessoas-todas-fisica-com-paginacao")]
-        public async Task<IActionResult> ConsultarPessoasTodasFisicaComPaginacao(
-      [FromQuery] int start = 0,
-      [FromQuery] int length = 10,
-      [FromQuery(Name = "search[value]")] string? searchValue = null,
-      [FromQuery(Name = "order[0][column]")] int? orderColumn = null,
-      [FromQuery(Name = "order[0][dir]")] string? orderDir = null
-  )
+        [HttpGet("consultar-pessoas-fisica-paginacao")]
+        public async Task<IActionResult> ConsultarPessoasPaginacao(
+         [FromQuery] int pageNumber = 1,
+         [FromQuery] int pageSize = 10,
+         [FromQuery] string? searchTerm = null)  // novo parâmetro opcional para pesquisa
         {
             try
             {
-                int pageNumber = (start / length) + 1;
-                int pageSize = length;
+                // validação simples
+                pageNumber = pageNumber <= 0 ? 1 : pageNumber;
+                pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100); // limitar pageSize máximo, ex: 100
 
-                string? sortColumn = orderColumn switch
-                {
-                    0 => "nome",
-                    1 => "profissao",
-                    2 => "cpf",
-                    3 => "rg",
-                    4 => "telefone",
-                    _ => "nome"
-                };
+                // chama o serviço com o searchTerm
+                var pessoaPaged = await _pessoaDomainService.ConsultarPessoaFisicaCompletaComPaginacaoAsync(pageNumber, pageSize, searchTerm);
 
-                var pessoasPaged = await _pessoaDomainService.ConsultarPessoaFisicaCompletaComPaginacaoAsync(
-                    pageNumber, pageSize, searchValue, sortColumn, orderDir);
-
-                return Ok(new
-                {
-                    draw = 0, // você pode passar o draw recebido do DataTables
-                    recordsTotal = pessoasPaged.TotalCount,
-                    recordsFiltered = pessoasPaged.TotalCount,
-                    data = pessoasPaged.Items
-                });
+                return Ok(pessoaPaged);
+            }
+            catch (ApplicationException e)
+            {
+                return BadRequest(new { message = e.Message });
+            }
+            catch (InvalidOperationException e)
+            {
+                return NotFound(new { message = e.Message });
             }
             catch (Exception e)
             {
-                return StatusCode(500, new { e.Message });
+                return StatusCode(500, new { message = "Erro interno no servidor.", detalhes = e.Message });
             }
         }
 
@@ -255,49 +245,38 @@ namespace ProconApp.Api.Controllers
         }
 
       
-        [HttpGet("consultar-pessoas-todas-juridica-com-paginacao")]
-        public async Task<IActionResult> ConsultarPessoasTodasJuridicaComPaginacao(
-    [FromQuery] int start = 0,
-    [FromQuery] int length = 10,
-    [FromQuery(Name = "search[value]")] string? searchValue = null,
-    [FromQuery(Name = "order[0][column]")] int? orderColumn = null,
-    [FromQuery(Name = "order[0][dir]")] string? orderDir = null
-)
+        [HttpGet("consultar-pessoas-juridica-paginacao")]
+        public async Task<IActionResult> ConsultarPessoasJuridicaPaginacao(
+         [FromQuery] int pageNumber = 1,
+         [FromQuery] int pageSize = 10,
+         [FromQuery] string? searchTerm = null)  // novo parâmetro opcional para pesquisa
         {
             try
             {
-                int pageNumber = (start / length) + 1;
-                int pageSize = length;
+                // validação simples
+                pageNumber = pageNumber <= 0 ? 1 : pageNumber;
+                pageSize = pageSize <= 0 ? 10 : Math.Min(pageSize, 100); // limitar pageSize máximo, ex: 100
 
-                // define a coluna de ordenação com base no índice enviado pelo DataTables
-                string? sortColumn = orderColumn switch
-                {
-                    0 => "nome",
-                    1 => "cnpj",
-                    2 => "inscricaoEstadual",
-                    3 => "inscricaoMunicipal",
-                    4 => "telefone",
-                    _ => "nome"
-                };
+                // chama o serviço com o searchTerm
+                var pessoaPaged = await _pessoaDomainService.ConsultarPessoaJuridicaCompletaComPaginacaoAsync(pageNumber, pageSize, searchTerm);
 
-                var pessoasPaged = await _pessoaDomainService.ConsultarPessoaJuridicaCompletaComPaginacaoAsync(
-                    pageNumber, pageSize, searchValue, sortColumn, orderDir);
-
-                return Ok(new
-                {
-                    draw = 0, // pode ser passado do DataTables se necessário
-                    recordsTotal = pessoasPaged.TotalCount,
-                    recordsFiltered = pessoasPaged.TotalCount,
-                    data = pessoasPaged.Items
-                });
+                return Ok(pessoaPaged);
+            }
+            catch (ApplicationException e)
+            {
+                return BadRequest(new { message = e.Message });
+            }
+            catch (InvalidOperationException e)
+            {
+                return NotFound(new { message = e.Message });
             }
             catch (Exception e)
             {
-                return StatusCode(500, new { e.Message });
+                return StatusCode(500, new { message = "Erro interno no servidor.", detalhes = e.Message });
             }
         }
 
-        
+
 
         [HttpPut("atualizar-pessoa-fisica/{id}")]
         public async Task<IActionResult> AtualizarPessoaFisica(Guid id, PessoaFisicaUpdateRequestDto request)

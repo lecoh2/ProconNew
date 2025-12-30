@@ -134,7 +134,7 @@ namespace ProconApp.Domain.Services
                         atendimentoDepois.ControleAtendimento.AnoBase
                     } : null,
                     grupoReclamadasAtendimento = atendimentoDepois.GrupoReclamadasAtendimento?.Select(r => r.PessoaJuridica?.Nome).Where(n => n != null).ToList(),
-                    grupoReclamantesAtendimento = atendimentoDepois.GrupoReclamantesAtendimento?.Select(r => r.PessoaFisica?.Nome).Where(n => n != null).ToList(),
+                    grupoReclamantesAtendimento = atendimentoDepois.GrupoReclamantesAtendimentoPJ?.Select(r => r.PessoaPJ?.Nome).Where(n => n != null).ToList(),
                     grupoRepresentanteAtendimentoFisico = atendimentoDepois.GrupoRepresentanteAtendimentoFisico?.Select(r => r.PessoaFisica?.Nome).Where(n => n != null).ToList(),
                     grupoRepresentanteAtendimentoJuridico = atendimentoDepois.GrupoRepresentanteAtendimentoJuridico?.Select(r => r.PessoaJuridica?.Nome).Where(n => n != null).ToList(),
                     grupoArtigos = atendimentoDepois.GrupoArtigosAtendimento?.Select(r => r.Artigo?.Titulo).Where(n => n != null).ToList(),
@@ -191,29 +191,268 @@ namespace ProconApp.Domain.Services
                 throw new ApplicationException("Erro ao atualizar o Atendimento.", ex);
             }
         }
+        public async Task<AtendimentoUpdateRequestDto> AlterarAtendimentoPJ(Guid id, AtendimentoUpdateRequestDto request)
+        {
+            if (request == null)
+                throw new ApplicationException("Requisição inválida.");
+
+            if (!request.IdUsuario.HasValue)
+                throw new ApplicationException("Id do usuário é obrigatório.");
+
+            var atendimentoStatus = await _unitOfWork.AtendimentoStatusRepository.GetById(request.IdAtendimentoStatus.Value);
+            if (atendimentoStatus == null)
+                throw new ApplicationException("Status de atendimento informado não encontrado.");
+
+            await _unitOfWork.BeginTransactionAsync();
+
+            try
+            {
+                // --- 1 - Buscar atendimento e usuário ---
+                var atendimento = await _unitOfWork.AtendimentoRepository.GetByIdControleAtendimento(id);
+                if (atendimento == null)
+                    throw new ApplicationException("Atendimento não encontrado.");
+
+                var usuario = await _unitOfWork.UsuarioRepository.GetById(request.IdUsuario.Value);
+                if (usuario == null)
+                    throw new ApplicationException("Usuário informado não encontrado.");
+
+                // --- 2 - Obter dados antes para histórico ---
+                var atendimentoAntes = await _unitOfWork.AtendimentoRepository.ObterRelatorioAtendimentoUpdatePJ(id);
+                if (atendimentoAntes == null)
+                    throw new ApplicationException("Atendimento para histórico não encontrado.");
+
+                var dadosAntes = new
+                {
+                    atendimentoAntes.Fato,
+                    atendimentoAntes.DataCadastro,
+                    atendimentoAntes.DataAtualizacao,
+                    atendimentoAntes.Prazo,
+                    ControleAtendimento = atendimentoAntes.ControleAtendimento != null ? new
+                    {
+                        atendimentoAntes.ControleAtendimento.Codigo,
+                        atendimentoAntes.ControleAtendimento.AnoBase
+                    } : null,
+                    grupoReclamadasAtendimento = atendimentoAntes.GrupoReclamadasAtendimento?.Select(r => r.PessoaJuridica?.Nome).Where(n => n != null).ToList(),
+                    grupoReclamantesAtendimento = atendimentoAntes.GrupoReclamantesAtendimentoPJ?.Select(r => r.PessoaPJ?.Nome).Where(n => n != null).ToList(),
+                    grupoRepresentanteAtendimentoFisico = atendimentoAntes.GrupoRepresentanteAtendimentoFisico?.Select(r => r.PessoaFisica?.Nome).Where(n => n != null).ToList(),
+                    grupoRepresentanteAtendimentoJuridico = atendimentoAntes.GrupoRepresentanteAtendimentoJuridico?.Select(r => r.PessoaJuridica?.Nome).Where(n => n != null).ToList(),
+                    grupoArtigos = atendimentoAntes.GrupoArtigosAtendimento?.Select(r => r.Artigo?.Titulo).Where(n => n != null).ToList(),
+                    Usuario = new
+                    {
+                        usuario.IdUsuario,
+                        usuario.Login,
+                        NomePessoa = usuario.Pessoa?.Nome
+                    },
+                    AtendimentoStatus = new
+                    {
+                        atendimentoStatus.IdAtendimentoStatus,
+                        NomeStatusAtendimento = atendimentoStatus.NomeStatus
+                    }
+                };
+
+                // --- 3 - Mapear campos do DTO para entidade ---
+                // --- 3 - Mapear SOMENTE campos simples ---
+                atendimento.Fato = request.Fato;
+                atendimento.Protocolo = request.Protocolo;
+                atendimento.IdAtendimentoStatus = request.IdAtendimentoStatus;
+                atendimento.IdUsuario = usuario.IdUsuario;
+                atendimento.DataAtualizacao = DateTime.Now;
+
+                // NUNCA deixe o AutoMapper mexer em navegações aqui
+
+                atendimento.IdUsuario = usuario.IdUsuario;
+                atendimento.DataAtualizacao = DateTime.Now;
+
+                // --- 4 - Atualizar prazo se for Dilação de Prazo ---
+                if (atendimentoStatus.NomeStatus?.Trim() == "Dilação de Prazo" && request.Prazo.HasValue)
+                {
+                    int prazoDias = request.Prazo.Value;
+                    DateTime data = DateTime.Today;
+                    int adicionados = 0;
+                    while (adicionados < prazoDias)
+                    {
+                        data = data.AddDays(1);
+                        if (data.DayOfWeek != DayOfWeek.Saturday && data.DayOfWeek != DayOfWeek.Sunday)
+                            adicionados++;
+                    }
+                    atendimento.Prazo = data;
+                }
+
+                if (!atendimento.IdAtendimento.HasValue)
+                    throw new ApplicationException("Atendimento sem identificador válido.");
+
+                // --- 5 - Obter dados depois para histórico ---
+                var atendimentoDepois = await _unitOfWork.AtendimentoRepository.ObterRelatorioAtendimentoUpdatePJ(id);
+                if (atendimentoDepois == null)
+                    throw new ApplicationException("Atendimento atualizado não encontrado.");
+
+                var dadosDepois = new
+                {
+                    atendimentoDepois.Fato,
+                    atendimentoDepois.DataCadastro,
+                    atendimentoDepois.DataAtualizacao,
+                    atendimentoDepois.Prazo,
+                    ControleAtendimento = atendimentoDepois.ControleAtendimento != null ? new
+                    {
+                        atendimentoDepois.ControleAtendimento.Codigo,
+                        atendimentoDepois.ControleAtendimento.AnoBase
+                    } : null,
+                    grupoReclamadasAtendimento = atendimentoDepois.GrupoReclamadasAtendimento?.Select(r => r.PessoaJuridica?.Nome).Where(n => n != null).ToList(),
+                    grupoReclamantesAtendimento = atendimentoDepois.GrupoReclamantesAtendimentoPJ?.Select(r => r.PessoaPJ?.Nome).Where(n => n != null).ToList(),
+                    grupoRepresentanteAtendimentoFisico = atendimentoDepois.GrupoRepresentanteAtendimentoFisico?.Select(r => r.PessoaFisica?.Nome).Where(n => n != null).ToList(),
+                    grupoRepresentanteAtendimentoJuridico = atendimentoDepois.GrupoRepresentanteAtendimentoJuridico?.Select(r => r.PessoaJuridica?.Nome).Where(n => n != null).ToList(),
+                    grupoArtigos = atendimentoDepois.GrupoArtigosAtendimento?.Select(r => r.Artigo?.Titulo).Where(n => n != null).ToList(),
+                    Usuario = new
+                    {
+                        usuario.IdUsuario,
+                        usuario.Login,
+                        NomePessoa = usuario.Pessoa?.Nome
+                    },
+                    AtendimentoStatus = new
+                    {
+                        atendimentoStatus.IdAtendimentoStatus,
+                        NomeStatusAtendimento = atendimentoStatus.NomeStatus
+                    }
+                };
+
+                // --- 6 - Criar histórico ---
+                var historico = new AtendimentoHistorico
+                {
+                    IdHistoricoAtendimento = Guid.NewGuid(),
+                    IdAtendimento = atendimento.IdAtendimento.Value,
+                    IdUsuario = request.IdUsuario.Value,
+                    DataAlteracao = DateTime.Now,
+                    TipoAlteracao = "Edição",
+                    Observacoes = request.Observacoes,
+                    DadosAntes = JsonSerializer.Serialize(dadosAntes),
+                    DadosDepois = JsonSerializer.Serialize(dadosDepois)
+                };
+
+                // --- 7 - Salvar alterações ---
+                await _unitOfWork.AtendimentoRepository.UpdateAsync(atendimento);
+                await _unitOfWork.AtendimentoHistoricoRepository.AddAsync(historico);
+                await _unitOfWork.CommitAsync();
+
+                // --- 8 - Retornar DTO atualizado ---
+                // --- 8 - Retornar DTO atualizado ---
+                var (codigoNullable, anoBase) = await _unitOfWork.AtendimentoRepository.ObterCodigoEAnoBaseAsync(atendimento.IdAtendimento.Value);
+
+                int codigo = codigoNullable ?? 0; // ou outro valor padrão
+                request.Codigo = codigo;
+                request.AnoBase = anoBase;
+
+                return request;
+
+            }
+            catch (AutoMapperMappingException ex)
+            {
+                await _unitOfWork.RollbackAsync();
+                throw new ApplicationException("Erro no mapeamento do atendimento para resposta.", ex);
+            }
+            catch (Exception ex)
+            {
+                await _unitOfWork.RollbackAsync();
+                throw new ApplicationException("Erro ao atualizar o Atendimento.", ex);
+            }
+        }
+        
         // Implementação com paginalçao
-        public async Task<PagedResult<AtendimentoResponseDto>> ConsultarAtendimentoComPaginacao(int pageNumber, int pageSize)
+        //public async Task<PagedResult<AtendimentoResponseDto>> ConsultarAtendimentoComPaginacao(int pageNumber, int pageSize)
+        //{
+        //    try
+        //    {
+        //        var paged = await _unitOfWork.AtendimentoRepository.GetAtendimentoCompletoComPaginacaoAsync(pageNumber, pageSize);
+
+        //        // se preferir lançar quando vazio (como antes), mantenha a lógica; eu recomendo retornar empty result
+        //        if (paged == null || !paged.Items.Any())
+        //            throw new InvalidOperationException("Nenhum atendimento encontrado.");
+
+        //        return paged;
+        //    }
+        //    catch (InvalidOperationException)
+        //    {
+        //        // repassa a exceção específica (se você quiser tratar)
+        //        throw;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // leitura: não precisa rollback em consultas mas mantenho log/throw
+        //        // await _unitOfWork.RollbackAsync(); // não é obrigatório para leitura
+        //        throw new ApplicationException("Erro ao consultar atendimentos.", ex);
+        //    }
+        //}
+
+        public async Task<PagedResult<AtendimentoResponseDto>> ConsultarAtendimentoComPaginacao(
+int pageNumber,
+int pageSize,
+string? searchTerm = null)  // adiciona searchTerm
         {
             try
             {
-                var paged = await _unitOfWork.AtendimentoRepository.GetAtendimentoCompletoComPaginacaoAsync(pageNumber, pageSize);
+                // chama o repositório passando os parâmetros de paginação e filtro
+                var paged = await _unitOfWork.AtendimentoRepository
+                    .GetAtendimentoCompletoComPaginacaoAsync(pageNumber, pageSize, searchTerm);
 
-                // se preferir lançar quando vazio (como antes), mantenha a lógica; eu recomendo retornar empty result
+                // se não houver resultados, retorna um PagedResult vazio
                 if (paged == null || !paged.Items.Any())
-                    throw new InvalidOperationException("Nenhum atendimento encontrado.");
+                {
+                    return new PagedResult<AtendimentoResponseDto>
+                    {
+                        Items = new List<AtendimentoResponseDto>(),
+                        TotalCount = 0,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
 
                 return paged;
             }
             catch (InvalidOperationException)
             {
-                // repassa a exceção específica (se você quiser tratar)
+                // propaga exceção específica
                 throw;
             }
             catch (Exception ex)
             {
-                // leitura: não precisa rollback em consultas mas mantenho log/throw
-                // await _unitOfWork.RollbackAsync(); // não é obrigatório para leitura
-                throw new ApplicationException("Erro ao consultar atendimentos.", ex);
+                // mantém log/throw
+                throw new ApplicationException("Erro ao consultar o Atendimento.", ex);
+            }
+        }
+
+        public async Task<PagedResult<AtendimentoResponseDto>> ConsultarAtendimentoPJComPaginacao(
+int pageNumber,
+int pageSize,
+string? searchTerm = null)  // adiciona searchTerm
+        {
+            try
+            {
+                // chama o repositório passando os parâmetros de paginação e filtro
+                var paged = await _unitOfWork.AtendimentoRepository
+                    .GetAtendimentoCompletoPJComPaginacaoAsync(pageNumber, pageSize, searchTerm);
+
+                // se não houver resultados, retorna um PagedResult vazio
+                if (paged == null || !paged.Items.Any())
+                {
+                    return new PagedResult<AtendimentoResponseDto>
+                    {
+                        Items = new List<AtendimentoResponseDto>(),
+                        TotalCount = 0,
+                        PageNumber = pageNumber,
+                        PageSize = pageSize
+                    };
+                }
+
+                return paged;
+            }
+            catch (InvalidOperationException)
+            {
+                // propaga exceção específica
+                throw;
+            }
+            catch (Exception ex)
+            {
+                // mantém log/throw
+                throw new ApplicationException("Erro ao consultar o Atendimento.", ex);
             }
         }
         public async Task<List<AtendimentoResponseDto>> ConsultarAtendimento()
@@ -319,6 +558,15 @@ namespace ProconApp.Domain.Services
                 atendimento.IdUsuario = usuario.IdUsuario;
                 atendimento.DataCadastro = DateTime.Now;
                 atendimento.IdAtendimentoStatus = idStatus;
+
+                if (!string.IsNullOrWhiteSpace(atendimento.Fato))
+                {
+                    // Substitui tanto \r\n (Windows) quanto \n (Linux/Mac) por <br>
+                    atendimento.Fato = atendimento.Fato
+                        .Replace("\r\n", "<br>")
+                        .Replace("\n", "<br>")
+                        .Replace("\r", "<br>");
+                }
 
                 int prazoDias = request.Prazo.Value;
                 var dataBase = DateTime.Today;
@@ -437,6 +685,177 @@ namespace ProconApp.Domain.Services
             #endregion
         }
 
+        public async Task<AtendimentoResponseDto> CriarPJ(AtendimentoRequestDto request)
+        {
+            await _unitOfWork.BeginTransactionAsync();
+
+            try
+            {
+                #region 1 Validar o usuario
+                // Validação de Usuário
+                var usuario = await _unitOfWork.UsuarioRepository.GetById(request.IdUsuario.Value);
+
+                if (usuario == null)
+                    throw new ApplicationException("Usuário informado não encontrado.");
+
+
+                //var resultado = await _unitOfWork.ResultadoRepository.GetById(request.IdResultado.Value);
+                //if (resultado == null)
+                //    throw new ApplicationException("Usuário informado não encontrado.");
+                #endregion
+
+                #region 2 Criar ControleReclamacao com código e ano
+
+                var controle = _mapper.Map<ControleAtendimento>(request);
+                //  controle.IdControleAtendimento = Guid.NewGuid(); // ADICIONAR ESTA LINHA
+                int anoAtual = DateTime.Now.Year;
+                var ano = await _unitOfWork.ControleAtendimentoRepository.GetAnoAtualAsync(anoAtual);
+                var ultimoCodigo = await _unitOfWork.ControleAtendimentoRepository.GetUltimoCodigolAsync(anoAtual);
+
+                controle.AnoBase = anoAtual.ToString();
+                controle.Codigo = (ano == 0) ? 1 : ultimoCodigo + 1;
+                controle.DataCadastro = DateTime.Now;
+
+                await _unitOfWork.ControleAtendimentoRepository.AddAsync(controle);
+                #endregion
+                if (!Guid.TryParse("2ed890d2-95ec-461c-80c1-8e50d70e1b1f", out var idStatus))
+                {
+                    throw new InvalidOperationException("O IdAtendimentoStatus informado é inválido.");
+                }
+                #region 3 Criar ATendimento vinculada ao controle
+                var atendimento = _mapper.Map<Atendimento>(request);
+                atendimento.IdAtendimento = Guid.NewGuid();
+                atendimento.IdControleAtendimento = controle.IdControleAtendimento;
+                atendimento.IdUsuario = usuario.IdUsuario;
+                atendimento.DataCadastro = DateTime.Now;
+                atendimento.IdAtendimentoStatus = idStatus;
+
+                if (!string.IsNullOrWhiteSpace(atendimento.Fato))
+                {
+                    // Substitui tanto \r\n (Windows) quanto \n (Linux/Mac) por <br>
+                    atendimento.Fato = atendimento.Fato
+                        .Replace("\r\n", "<br>")
+                        .Replace("\n", "<br>")
+                        .Replace("\r", "<br>");
+                }
+
+                int prazoDias = request.Prazo.Value;
+                var dataBase = DateTime.Today;
+
+                int diasUteisParaAdicionar = 8;
+
+                int adicionados = 0;
+                DateTime dataFinal = dataBase;
+
+                while (adicionados < diasUteisParaAdicionar)
+                {
+                    dataFinal = dataFinal.AddDays(1);
+
+                    // Verifica se é dia útil (segunda a sexta)
+                    if (dataFinal.DayOfWeek != DayOfWeek.Saturday && dataFinal.DayOfWeek != DayOfWeek.Sunday)
+                    {
+                        adicionados++;
+                    }
+                }
+                atendimento.Prazo = dataFinal;
+
+                await _unitOfWork.AtendimentoRepository.AddAsync(atendimento);
+                #endregion
+
+                #region 4  Adicionar Reclamantes
+                foreach (var dto in request.GrupoReclamantesAtendimentoPJRequest)
+                {
+                    var pessoa = await _unitOfWork.PessoaRepository.GetByIdAsync(dto.IdReclamante);
+                    if (pessoa == null)
+                        throw new ApplicationException($"Reclamante com ID {dto.IdReclamante} não encontrado.");
+
+                    await _unitOfWork.GrupoReclamantesAtendimentoPJRepository.AddAsync(new GrupoReclamantesAtendimentoPJ
+                    {
+                        IdAtendimento = atendimento.IdAtendimento.Value,
+                        IdReclamante = pessoa.IdPessoa.Value
+                    });
+                }
+                #endregion
+                foreach (var dto in request.GrupoRepresentantesAtendimentoFisicoRequest)
+                {
+                    var pessoa = await _unitOfWork.PessoaRepository.GetByIdAsync(dto.IdReclamante);
+                    if (pessoa == null)
+                        throw new ApplicationException($"Reclamante com ID {dto.IdReclamante} não encontrado.");
+
+                    await _unitOfWork.GrupoRepresenteAtendimetoFisicoRepository.AddAsync(new GrupoRepresentanteAtendimentoFisico
+                    {
+                        IdAtendimento = atendimento.IdAtendimento.Value,
+                        IdReclamante = pessoa.IdPessoa.Value
+                    });
+                }
+
+                #region 5 Adicionar Reclamadas
+                foreach (var dto in request.GrupoReclamadasAtendimentoRequest)
+                {
+                    var empresa = await _unitOfWork.PessoaRepository.GetByIdAsync(dto.IdReclamada);
+                    if (empresa == null)
+                        throw new ApplicationException($"Reclamada com ID {dto.IdReclamada} não encontrada.");
+
+                    await _unitOfWork.GrupoReclamadasAtendimentoRepository.AddAsync(new GrupoReclamadasAtendimento
+                    {
+                        IdAtendimento = atendimento.IdAtendimento.Value,
+                        IdReclamada = empresa.IdPessoa.Value
+                    });
+                }
+
+                #endregion
+                foreach (var dto in request.GrupoRepresentantesAtendimentoJuridicoRequest)
+                {
+                    var pessoa = await _unitOfWork.PessoaRepository.GetByIdAsync(dto.IdReclamada);
+                    if (pessoa == null)
+                        throw new ApplicationException($"O representante com ID {dto.IdReclamada} não encontrado.");
+
+                    await _unitOfWork.GrupoRepresentanteAtendimentoJuridicoRepository.AddAsync(new GrupoRepresentanteAtendimentoJuridico
+                    {
+                        IdAtendimento = atendimento.IdAtendimento.Value,
+                        IdReclamada = pessoa.IdPessoa.Value
+                    });
+                }
+
+                #region Cadastrar lista de argigos
+                foreach (var dto in request.GrupoArtigoAtendimentoRequest)
+                {
+                    var artigo = await _unitOfWork.ArtigoRepository.GetByIdAsync(dto.idArtigo);
+                    if (artigo == null)
+                        throw new ApplicationException($"Artigo com ID {dto.idArtigo} não encontrado.");
+
+                    await _unitOfWork.GrupoArtigoAtendimentoRepository.AddAsync(new GrupoArtigosAtendimento
+                    {
+                        IdAtendimento = atendimento.IdAtendimento.Value,
+                        IdArtigo = artigo.IdArtigo.Value
+                    });
+                }
+                #endregion
+
+                #region 6 Comitar e salvar os dados
+                await _unitOfWork.CommitAsync();
+                #endregion
+                #region 7 Retornar os dados em tela
+                var atendimentoCompleto = await _unitOfWork.AtendimentoRepository
+                    .GetAtendimentoComGrupoReclamantesAsync(atendimento.IdAtendimento.Value);
+
+                return _mapper.Map<AtendimentoResponseDto>(atendimentoCompleto);
+                #endregion
+            }
+            #region 8 retonar possiveis erros
+            catch (AutoMapperMappingException ex)
+            {
+                await _unitOfWork.RollbackAsync();
+                throw new ApplicationException("Erro no mapeamento o atendimento para resposta.", ex);
+            }
+            catch (Exception ex)
+            {
+                await _unitOfWork.RollbackAsync();
+                throw new ApplicationException("Erro ao criar o atendimento.", ex);
+            }
+            #endregion
+        }
+
         public async Task<MemoryStream> ObterRelatorioAtendimento(int codigo, string anoBase)
         {
             var atendimentoDto = await _unitOfWork.AtendimentoRepository.ObterRelatorioAtendimento(codigo, anoBase);
@@ -445,23 +864,42 @@ namespace ProconApp.Domain.Services
                 throw new Exception("Atendimento não encontrada");
 
             // Limpa o HTML gerado pelo Quill Editor
-            var htmlLimpo = FunctionsHelper.LimparHtmlQuill(atendimentoDto.Fato);
-
-            // Converte o HTML limpo para formato compatível com FastReport
-            var htmlFormatado = FunctionsHelper.ConverterHtmlParaFastReport(htmlLimpo);
-
-            // Cria o objeto Reclamacao preenchendo com o HTML formatado e outras propriedades se necessário
-            var atendimento = new Atendimento
-            {
-                // Exemplo: Codigo = reclamacaoDto.Codigo, // Descomente se quiser copiar outros campos
-                Fato = htmlFormatado,
-                // Copie outras propriedades conforme sua classe
-            };
+            atendimentoDto.Fato = atendimentoDto.Fato?.Replace("\r\n", "<br>").Replace("\n", "<br>");
 
             var report = new Report();
             report.Load("Reports/Atendimento.frx");
 
-            report.RegisterData(new List<Atendimento> { atendimento }, "Atendimento");
+            report.RegisterData(new [] { atendimentoDto }, "Atendimento");
+            report.GetDataSource("Atendimento").Enabled = true;
+
+            report.SetParameterValue("Codigo", codigo);
+            report.SetParameterValue("AnoBase", anoBase);
+
+            report.Prepare();
+
+            var memoryStream = new MemoryStream();
+            var pdfExport = new PDFSimpleExport();
+            report.Export(pdfExport, memoryStream);
+
+            memoryStream.Position = 0;
+            report.Dispose();
+
+            return memoryStream;
+        }
+        public async Task<MemoryStream> ObterRelatorioAtendimentoPJ(int codigo, string anoBase)
+        {
+            var atendimentoDto = await _unitOfWork.AtendimentoRepository.ObterRelatorioAtendimentoPJ(codigo, anoBase);
+
+            if (atendimentoDto == null)
+                throw new Exception("Atendimento não encontrada");
+
+            // Limpa o HTML gerado pelo Quill Editor
+            atendimentoDto.Fato = atendimentoDto.Fato?.Replace("\r\n", "<br>").Replace("\n", "<br>");
+
+            var report = new Report();
+            report.Load("Reports/AtendimentoPJ.frx");
+
+            report.RegisterData(new[] { atendimentoDto }, "Atendimento");
             report.GetDataSource("Atendimento").Enabled = true;
 
             report.SetParameterValue("Codigo", codigo);
@@ -528,6 +966,25 @@ namespace ProconApp.Domain.Services
             try
             {
                 var atendimentos = await _unitOfWork.AtendimentoRepository.GetAtendimentoCompletaByIdAsync(id);
+
+                if (atendimentos == null || !atendimentos.Any())
+                {
+                    throw new InvalidOperationException("Nenhum atendimento encontrado.");
+                }
+
+                return atendimentos;
+            }
+            catch (Exception ex)
+            {
+                await _unitOfWork.RollbackAsync();
+                throw new ApplicationException("Erro ao consultar atendimento.", ex);
+            }
+        }
+        public async Task<List<AtendimentoResponseDto>> ConsultarAtendimentoPjPorId(Guid id)
+        {
+            try
+            {
+                var atendimentos = await _unitOfWork.AtendimentoRepository.GetAtendimentoCompletoPJByIdAsync(id);
 
                 if (atendimentos == null || !atendimentos.Any())
                 {

@@ -36,7 +36,7 @@ namespace ProconApp.Api.Controllers
                 var notificacaoResponse = await _notificacaoIntimacaoDomainService.Criar(dto);
                 return StatusCode(201, new
                 {
-                    Mensagem = "Reclamacao cadastrado",
+                    mensagem = $"Notificação/Intimação {notificacaoResponse.Codigo}/{notificacaoResponse.AnoBase} cadastrada.",
                     Dados = notificacaoResponse  // <--- nomeado para evitar que serializador use "usuario"
                 });
             }
@@ -44,7 +44,7 @@ namespace ProconApp.Api.Controllers
             {
                 return StatusCode(400, new
                 {
-                    Mensagem = e.Message,
+                    mensagem = e.Message,
                     Detalhes = e.InnerException?.Message
                 });
             }
@@ -114,6 +114,41 @@ namespace ProconApp.Api.Controllers
             }
         }
 
+
+        [HttpGet("export-pdf-notificao")]
+        public async Task<IActionResult> ExportPdfNotificacao(int codigo, string anoBase)
+        {
+            var pdfStream = await _notificacaoIntimacaoDomainService.ObterRelatorioNotificao(codigo, anoBase);
+
+            return File(pdfStream.ToArray(), "application/pdf");
+        }
+        [HttpGet("consultar-cadastrar-notificacao-intimacao-por-id/{id}")]
+        public async Task<IActionResult> ConsultarNotificacaoIntimacaoPorId(Guid id)
+        {
+            try
+            {
+                var reclamacao = await _notificacaoIntimacaoDomainService.ConsultarNotificacaoIntimacao(id);
+
+                return Ok(reclamacao); // HTTP 200
+            }
+            catch (ApplicationException e)
+            {
+                return StatusCode(400, new
+                {
+                    mensagem = e.Message,
+                    Detalhes = e.InnerException?.Message
+                });
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, new
+                {
+                    Mensagem = "Erro interno ao remover reclamada",
+                    Detalhes = e.Message,
+                    Inner = e.InnerException?.Message
+                });
+            }
+        }
         [HttpPut("atualizar-notificacao-intimacao/{id}")]
         public async Task<IActionResult> AtualizarNotificacaoIntimacao(Guid id, NotificacaoIntimacaoUpdateRequestDto request)
         {
@@ -164,6 +199,13 @@ namespace ProconApp.Api.Controllers
                     Inner = e.InnerException?.Message
                 });
             }
+        }
+
+        [HttpGet("consultar-graficos-notificacao")]
+        public async Task<IActionResult> ConsultarGraficoNotificacao()
+        {
+            var resultado = await _notificacaoIntimacaoDomainService.ConsultarGraficoNotificacao();
+            return Ok(resultado);
         }
     }
 }

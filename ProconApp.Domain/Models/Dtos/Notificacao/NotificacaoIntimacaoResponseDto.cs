@@ -18,19 +18,27 @@ namespace ProconApp.Domain.Models.Dtos.Notificacao
         public TipoNotificacao? TipoNotificacao { get; set; }
         public string? Texto { get; set; }
         public string? NumeroProcesso { get; set; }
-       // public string? AnoProcesso { get; set; }
+        public string? AnoProcesso { get; set; }
         public int? Codigo { get; set; }
         public string? AnoBase { get; set; }
         public Guid? IdReclamacao { get; set; }
         public DateTime? DataCadastro { get; set; }
-
-
+        public int? CodigoAtendimento { get; set; }
+        public string? AnoBaseAtendimento { get; set; }
+        public int? CodigoReclamacao { get; set; }
+        public string? AnoBaseReclamacao{ get; set; }
         #region 
-
-        //public List<string> Reclamantes { get; set; } = new();
-        //public List<string> CpfReclamantes { get; set; } = new();
-        //public List<string> Reclamadas { get; set; } = new();
-        //public List<string> CnpjReclamadas { get; set; } = new();
+        public string? UsuarioNomeAtendimento { get; set; }
+        public List<string> GrupoReclamantesAtendimento { get; set; } = new();
+        public List<string> GrupoReclamantesAtendimentoCpf { get; set; } = new();
+        public List<string> GrupoReclamadasAtendimento { get; set; } = new();
+        public List<string> GrupoReclamadasAtendimentoCnpj { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoFisico { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoFisicoCpf { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoJuridica { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoJuridicaCnpj { get; set; } = new();
+        public List<string> GrupoArtigos { get; set; } = new();
+        public string? UsuarioAtendimento { get; set; }
 
         public string? Usuario { get; set; }
         #endregion

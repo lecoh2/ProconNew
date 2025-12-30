@@ -29,10 +29,10 @@ namespace ProconApp.Domain.Models.Entities
         public Usuario? Usuario { get; set; }
         public Artigo? Artigo { get; set; }
         public ICollection<Artigo> GrupoArtigos { get; set; } = new List<Artigo>();
-
         public ICollection<GrupoReclamadasAtendimento> GrupoReclamadasAtendimento { get; set; } = new List<GrupoReclamadasAtendimento>();
 
         public ICollection<GrupoReclamantesAtendimento> GrupoReclamantesAtendimento { get; set; } = new List<GrupoReclamantesAtendimento>();
+        public ICollection<GrupoReclamantesAtendimentoPJ> GrupoReclamantesAtendimentoPJ { get; set; } = new List<GrupoReclamantesAtendimentoPJ>();
 
         public ICollection<GrupoRepresentanteAtendimentoFisico> GrupoRepresentanteAtendimentoFisico { get; set; } = new List<GrupoRepresentanteAtendimentoFisico>();
         public ICollection<GrupoRepresentanteAtendimentoJuridico> GrupoRepresentanteAtendimentoJuridico { get; set; } = new List<GrupoRepresentanteAtendimentoJuridico>();

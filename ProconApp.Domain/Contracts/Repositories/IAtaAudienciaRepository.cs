@@ -1,12 +1,13 @@
-﻿using System;
+﻿using ProconApp.Domain.Models.Dtos.AtaAudiencia;
+using ProconApp.Domain.Models.Dtos.Atendimento;
+using ProconApp.Domain.Models.Dtos.paginacao;
+using ProconApp.Domain.Models.Dtos.Reclamacao;
+using ProconApp.Domain.Models.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ProconApp.Domain.Models.Dtos.AtaAudiencia;
-using ProconApp.Domain.Models.Dtos.Atendimento;
-using ProconApp.Domain.Models.Dtos.Reclamacao;
-using ProconApp.Domain.Models.Entities;
 
 namespace ProconApp.Domain.Contracts.Repositories
 {
@@ -28,6 +29,9 @@ namespace ProconApp.Domain.Contracts.Repositories
         Task<QuantidadeAudienciaDto> GetQuantidadeAudienciasAsync(string? anoBase = null);
         Task<List<AudienciaResponseDto>> GetUltimas5AudienciasAsync();
         Task<List<AudienciaAgrupada>> GetGraficoAudienciaAsync();
+
+        Task<PagedResult<AudienciaResponseDto>> GetAudienciaCompletoComPaginacaoAsync(
+  int pageNumber, int pageSize, string? searchTerm = null);
 
 
     }

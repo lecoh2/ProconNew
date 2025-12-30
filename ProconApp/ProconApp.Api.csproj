@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net9.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
@@ -17,13 +17,16 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<!-- <<< ADICIONE ESTA LINHA -->
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\ProconApp.Domain\ProconApp.Domain.csproj" />
 		<ProjectReference Include="..\ProconApp.Infra.Data\ProconApp.Infra.Data.csproj" />
 		<ProjectReference Include="..\ProconApp.Infra.Security\ProconApp.Infra.Security.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="wwwroot\uploads\" />
 	</ItemGroup>
 
 </Project>

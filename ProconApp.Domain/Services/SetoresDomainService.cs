@@ -1,14 +1,15 @@
 ﻿using AutoMapper;
+using ProconApp.Domain.Contracts.Repositories;
 using ProconApp.Domain.Contracts.Services;
+using ProconApp.Domain.Models.Dtos.Nivel;
+using ProconApp.Domain.Models.Dtos.Pessoa;
 using ProconApp.Domain.Models.Dtos.Setores;
+using ProconApp.Domain.Models.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ProconApp.Domain.Models.Entities;
-using ProconApp.Domain.Contracts.Repositories;
-using ProconApp.Domain.Models.Dtos.Nivel;
 
 namespace ProconApp.Domain.Services
 {
@@ -142,7 +143,20 @@ namespace ProconApp.Domain.Services
                 throw;
             }
         }
-
+        public async Task<List<SetoresResponseDto>> ConsultarSetoresPorNome(string? nome)
+        {
+            try
+            {
+                var setores = await _unitOfWork.SetoresRepository.GetSetoresPorNomeAsync(nome);
+                var response = _mapper.Map<List<SetoresResponseDto>>(setores);
+                return response;
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+        }
 
     }
 }

@@ -25,6 +25,10 @@ namespace ProconApp.Infra.Data.Repositories
             _context = context;
         }
 
+        public Task<Setor> GetById(Guid idUsaurio)
+        {
+            throw new NotImplementedException();
+        }
 
         public async Task<Setor>? GetByIdAsync(Guid idSetor)
         {
@@ -38,6 +42,22 @@ namespace ProconApp.Infra.Data.Repositories
             return await _context.Set<Setor>().FirstOrDefaultAsync(s => s.IdSetor == idSetor);
 
         }
+
+        public async Task<List<Setor>> GetSetoresPorNomeAsync(string nomeSetor)
+        {
+        
+            var query = _context.Setor
+                .OfType<Setor>()                
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(nomeSetor))
+            {
+                query = query.Where(p => p.NomeSetor.Contains(nomeSetor));
+            }
+
+            return await query.ToListAsync();
+        }
+        
 
         public Setor? SetoresInUse(string nomeSetor)
         {

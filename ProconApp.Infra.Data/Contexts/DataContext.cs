@@ -12,14 +12,21 @@ namespace ProconApp.Infra.Data.Contexts
         {
 
         }
+        public DbSet<LoginHistory> LoginHistory { get; set; }
+        public DbSet<FailedLoginAttempt> FailedLoginAttempt { get; set; }
         public DbSet<Pessoa> Pessoas { get; set; }
-        public DbSet<ControleTriagem> ControleTriagem { get; set; }
+        public DbSet<Setor> Setor{ get; set; }
+        public DbSet<Niveis> Niveis{ get; set; }
+        public DbSet<GrupoArtigosDenuncia> GrupoArtigosDenuncia { get; set; }
+        public DbSet<GrupoReclamadasDenuncia> GrupoReclamadasDenuncia { get; set; }
+        public DbSet<GrupoReclamantesDenuncia> GrupoReclamantesDenuncia { get; set; }
+        public DbSet<ControleDenuncia> ControleDenuncia { get; set; }
         public DbSet<ControleReclamacao> ControleReclamacao { get; set; }
         public DbSet<ControleAtendimento> ControleAtendimento { get; set; }
         public DbSet<ControleNotificacao> ControleNotificaoIntimacao { get; set; }
         public DbSet<ControleAta> ControleAta { get; set; }
-        public DbSet<TipoTriagem> TipoTriagem { get; set; }
-        public DbSet<Triagem> Triagem { get; set; }
+    
+        public DbSet<Denuncia> Denuncia { get; set; }
         public DbSet<Reclamacao> Reclamacao { get; set; }
         public DbSet<AtaAudiencia> AtaAudiencia { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
@@ -28,14 +35,19 @@ namespace ProconApp.Infra.Data.Contexts
         public DbSet<Sexo> Sexos { get; set; }
         public DbSet<Endereco> Enderecos { get; set; }
         public DbSet<GrupoReclamadas> GrupoReclamadas { get; set; }
+        public DbSet<GrupoSetores> GrupoSetores { get; set; }
+        public DbSet<GrupoNiveis> GrupoNiveis{ get; set; }
         public DbSet<GrupoReclamantes> GrupoReclamantes { get; set; }
+        public DbSet<GrupoReclamantesPJ> GrupoReclamantesPJ { get; set; }
+        
         public DbSet<GrupoReclamadasAtendimento> GrupoReclamadasAtendimento { get; set; }
         public DbSet<GrupoRepresentanteAtendimentoFisico> GrupoRepresentanteFisicaAtendimento { get; set; }
         public DbSet<GrupoReclamantesAtendimento> GrupoReclamantesAtendimento { get; set; }
+        public DbSet<GrupoReclamantesAtendimentoPJ> GrupoReclamantesAtendimentoPJ { get; set; }
         public DbSet<GrupoRepresentanteAtendimentoJuridico> GrupoRepresentanteJuridicoAtendimento { get; set; }
         public DbSet<Atendimento> Atendimento { get; set; }
         public DbSet<NotificacaoIntimacao> NotificacaoIntimacao { get; set; }
-        public DbSet<TriagemHistorico> TriagemHistorico { get; set; }
+   
         public DbSet<PessoaHistorico> PessoaHistorico { get; set; }
         public DbSet<ReclamacaoHistorico> ReclamacaoHistorico { get; set; }
         public DbSet<AtaAudienciaHistorico> AtaAudienciaHistorico { get; set; }

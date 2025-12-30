@@ -21,7 +21,20 @@ namespace ProconApp.Domain.Models.Dtos.PaAdmin
         public string? Usuario { get; set; }
         public int? Codigo { get; set; }
         public string? AnoBase { get; set; }
+        public int? CodigoAtendimento { get; set; }
+        public string? AnoBaseAtendimento { get; set; }
         public string? NomeLocais { get; set; }
-        public string? UsuarioNome { get; set; }
+        public string? UsuarioNomeAtendimento { get; set; }
+        public List<string> GrupoReclamantesAtendimento { get; set; } = new();
+        public List<string> GrupoReclamantesAtendimentoCpf { get; set; } = new();
+        public List<string> GrupoReclamadasAtendimento { get; set; } = new();
+        public List<string> GrupoReclamadasAtendimentoCnpj { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoFisico { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoFisicoCpf { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoJuridica { get; set; } = new();
+        public List<string> GrupoRepresentanteAtendimentoJuridicaCnpj { get; set; } = new();
+        public List<string> GrupoArtigos { get; set; } = new();
+        public string? UsuarioAtendimento { get; set; }
+
     }
 }

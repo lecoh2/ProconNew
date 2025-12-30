@@ -10,7 +10,7 @@ namespace ProconApp.Domain.Contracts.Services
 {
     public interface IControleTriagemDomainService
     {
-        Task<ControleTriagemResponseDto> Criar(ControleTriagemResponseDto request);
+        Task<ControleDenunciaResponseDto> Criar(ControleDenunciaResponseDto request);
       
     }
 }

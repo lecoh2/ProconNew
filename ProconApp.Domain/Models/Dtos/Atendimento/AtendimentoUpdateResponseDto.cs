@@ -36,7 +36,7 @@ namespace ProconApp.Domain.Models.Dtos.Atendimento
         public ResultadoResponseDto? ResultadoResponseDto { get; set; }
 
          public ICollection<GrupoReclamantesAtendimentoResponseDto> GrupoReclamantesAtendimento { get; set; } = new List<GrupoReclamantesAtendimentoResponseDto>();
-       public ICollection<GrupoReclamadaAtendimentoRequestDto> GrupoReclamadasAtendimento { get; set; } = new List<GrupoReclamadaAtendimentoRequestDto>();
+       public ICollection<GrupoReclamadasAtendimentoRequestDto> GrupoReclamadasAtendimento { get; set; } = new List<GrupoReclamadasAtendimentoRequestDto>();
        
         public ICollection<GrupoRepresentanteAtendimentoFisicoRequestDto> GrupoRepresentanteAtendimentoFisico { get; set; } = new List<GrupoRepresentanteAtendimentoFisicoRequestDto>();
       

@@ -22,7 +22,8 @@ namespace ProconApp.Domain.Models.Dtos.Atendimento
 
         #region Listas relacionadas     
         public List<GrupoReclamanteAtendimentoRequestDto> GrupoReclamantesAtendimentoRequest { get; set; } = new();
-        public List<GrupoReclamadaAtendimentoRequestDto> GrupoReclamadasAtendimentoRequest { get; set; } = new();
+        public List<GrupoReclamanteAtendimentoPJRequestDto> GrupoReclamantesAtendimentoPJRequest { get; set; } = new();
+        public List<GrupoReclamadasAtendimentoRequestDto> GrupoReclamadasAtendimentoRequest { get; set; } = new();
         public List<GrupoRepresentanteAtendimentoFisicoRequestDto> GrupoRepresentantesAtendimentoFisicoRequest { get; set; } = new();  
         public List<GrupoRepresentanteAtendimentoJuridicoRequestDto> GrupoRepresentantesAtendimentoJuridicoRequest { get; set; } = new();
         public List<GrupoArtigoAtendimentoRequestDto> GrupoArtigoAtendimentoRequest { get; set; } = new();

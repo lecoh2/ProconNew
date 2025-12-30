@@ -17,5 +17,7 @@ namespace ProconApp.Domain.Contracts.Repositories
         Task<List<PaAdminResponseDto>> GetPaAdminCompletoAsync();
         Task<PaAdmin> ObterRelatorioPaAdminUpdate(Guid idpa);
         Task<ReclamacaoResponseDto> GetReclamacaoPa(int codigo, string anoBase);
+        Task<PaAdmin> GetNumeroAnoProcessoAdministrativoAsync(string paNumero, string ano);
+        Task<List<PaAgrupdado>> ConsultarGraficoBarraPaAsync();
     }
 }

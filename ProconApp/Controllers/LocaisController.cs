@@ -10,7 +10,7 @@ namespace ProconApp.Api.Controllers
     [ApiController]
     public class LocaisController : ControllerBase
     {
-        private ILocaisDomainService _locaisDomainService;
+        private readonly ILocaisDomainService _locaisDomainService;
         //construtor para injeção de dependecia
         public LocaisController(ILocaisDomainService locaislDomainService)
         {

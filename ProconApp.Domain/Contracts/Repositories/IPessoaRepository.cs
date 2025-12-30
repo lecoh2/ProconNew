@@ -8,7 +8,7 @@ namespace ProconApp.Domain.Contracts.Repositories
     public interface IPessoaRepository : IBaseRepository<Pessoa, Guid>
     {
         Task<bool> CpfInUseAsync(string cpf);
-       // Task<Pessoa> ObterPorCpfAsync(string cpf);
+        // Task<Pessoa> ObterPorCpfAsync(string cpf);
         Task<bool> EmailInUseAsync(string email);
         Task<bool> CnpjInUseAsync(string cpf);
         Task<bool> RgInUseAsync(string cpf);
@@ -21,18 +21,25 @@ namespace ProconApp.Domain.Contracts.Repositories
         Task<PessoaFisica> GetPessoasFisicasComIdRelacionamentosAsync(Guid idPessoa);
         Task<PessoaJuridica> GetPessoasJuridicaComIdRelacionamentosAsync(Guid idPessoa);
         Task<List<PessoaFisica>> GetPessoasFisicasTodasComRelacionamentosAsync();
+       // Task<PagedResult<PessoaFisicaResponseDto>> GetPessoaFisicaCompletaComPaginacaoAsync(
+       //int pageNumber,
+       //int pageSize,
+       //string? searchValue = null,
+       //string? sortColumn = null,
+       //string? sortDirection = null);
+
         Task<PagedResult<PessoaFisicaResponseDto>> GetPessoaFisicaCompletaComPaginacaoAsync(
-       int pageNumber,
-       int pageSize,
-       string? searchValue = null,
-       string? sortColumn = null,
-       string? sortDirection = null);
+int pageNumber, int pageSize, string? searchTerm = null);
+
+        //Task<PagedResult<PessoaJuridicaResponseDto>> GetPessoaJuridicaCompletaComPaginacaoAsync(
+        //int pageNumber,
+        //int pageSize,
+        //string? searchValue = null,
+        //string? sortColumn = null,
+        //string? sortDirection = null);
+
         Task<PagedResult<PessoaJuridicaResponseDto>> GetPessoaJuridicaCompletaComPaginacaoAsync(
-        int pageNumber,
-        int pageSize,
-        string? searchValue = null,
-        string? sortColumn = null,
-        string? sortDirection = null);
+int pageNumber, int pageSize, string? searchTerm = null);
         Task<List<PessoaJuridica>> GetPessoasJuridicaComRelacionamentosAsync(string nome);
         Task<List<PessoaJuridica>> GetPessoasTodasJuridicaComRelacionamentosAsync();
 

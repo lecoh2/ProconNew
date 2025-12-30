@@ -1,6 +1,7 @@
 ﻿using ProconApp.Domain.Models.Dtos.AtaAudiencia;
 using ProconApp.Domain.Models.Dtos.Atendimento;
 using ProconApp.Domain.Models.Dtos.Graficos;
+using ProconApp.Domain.Models.Dtos.paginacao;
 using ProconApp.Domain.Models.Dtos.Reclamacao;
 using System;
 using System.Collections.Generic;
@@ -23,5 +24,9 @@ namespace ProconApp.Domain.Contracts.Services
         Task<QuantidadeAudienciaDto> ConsultarQuantidadeAudiencia(string? anoBase = null);
         Task<List<AudienciaResponseDto>> Consultar5UltimasAudiencia();
         Task<List<GraficoAudienciaDto>> ConsultarGraficoAudiencia();
+        Task<PagedResult<AudienciaResponseDto>> ConsultarAudienciaComPaginacao(
+int pageNumber,
+int pageSize,
+string? searchTerm = null); // adiciona searchTerm
     }
 }

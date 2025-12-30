@@ -121,5 +121,41 @@ namespace ProconApp.Domain.Services
                 throw new ApplicationException("Erro ao alterar o artigo.", ex);
             }
         }
+
+        public async Task<List<ArtigoResponseDto>> ConsultarArtigo()
+        {
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                // var nivel = _unitOfWork.NivelRepository.GetAllOrderedByAsync(n => n.NomeNivel);
+                var artigo = await _unitOfWork.ArtigoRepository.GetAllOrderedByAsync(n => n.Titulo);
+                var response = _mapper.Map<List<ArtigoResponseDto>>(artigo);
+
+                return response;
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task<ArtigoResponseDto> ConsultarArtigoPorId(Guid id)
+        {
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                // var nivel = _unitOfWork.NivelRepository.GetAllOrderedByAsync(n => n.NomeNivel);
+                var artigo = await _unitOfWork.ArtigoRepository.GetByIdAsync(id);
+                var response = _mapper.Map<ArtigoResponseDto>(artigo);
+
+                return response;
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+        }
     }
 }

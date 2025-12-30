@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using ProconApp.Domain.Models.Dtos.Acordos;
 using ProconApp.Domain.Models.Dtos.Artigo;
 using ProconApp.Domain.Models.Dtos.AtaAudiencia;
@@ -12,7 +7,9 @@ using ProconApp.Domain.Models.Dtos.AtendimentoStatus;
 using ProconApp.Domain.Models.Dtos.ControleAtendimentos;
 using ProconApp.Domain.Models.Dtos.ControleReclamacoes;
 using ProconApp.Domain.Models.Dtos.ControleTriagem;
+using ProconApp.Domain.Models.Dtos.Denuncia;
 using ProconApp.Domain.Models.Dtos.Endereco;
+using ProconApp.Domain.Models.Dtos.Fotos;
 using ProconApp.Domain.Models.Dtos.Graficos;
 using ProconApp.Domain.Models.Dtos.GrupoAcesso;
 using ProconApp.Domain.Models.Dtos.GrupodeSetores;
@@ -29,13 +26,18 @@ using ProconApp.Domain.Models.Dtos.Reclamacao;
 using ProconApp.Domain.Models.Dtos.Resultado;
 using ProconApp.Domain.Models.Dtos.Setores;
 using ProconApp.Domain.Models.Dtos.Sexo;
-using ProconApp.Domain.Models.Dtos.TipoTriagem;
+
 using ProconApp.Domain.Models.Dtos.Triagem;
 using ProconApp.Domain.Models.Dtos.TriagemHistorico;
 using ProconApp.Domain.Models.Dtos.usuario;
 using ProconApp.Domain.Models.Entities;
 using ProconApp.Domain.Models.Enums;
-using TipoTriagem = ProconApp.Domain.Models.Entities.TipoTriagem;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
 
 namespace ProconApp.Domain.Mappings
 {
@@ -58,7 +60,7 @@ namespace ProconApp.Domain.Mappings
             .ForMember(dest => dest.Usuario, opt => opt.Ignore()) // idem
             .ForMember(dest => dest.Locais, opt => opt.Ignore()); // idem
             CreateMap<PaAdmin, PaAdminResponseDto>()
-    .ForMember(dest => dest.UsuarioNome, opt => opt.MapFrom(src => src.Usuario.Pessoa!.Nome))
+    .ForMember(dest => dest.UsuarioNomeAtendimento, opt => opt.MapFrom(src => src.Usuario.Pessoa!.Nome))
     .ForMember(dest => dest.NomeLocais, opt => opt.MapFrom(src => src.Locais!.NomeLocalizacao));
             CreateMap<PaAdmin, PaAdminUpdateRequestDto>();
             // DTO -> Entidade
@@ -66,7 +68,10 @@ namespace ProconApp.Domain.Mappings
             CreateMap<LocaisResponseDto, Locais>();
             CreateMap<Locais, LocaisResponseDto>();
             #endregion
-
+            #region Fotos
+            CreateMap<FotosRequestDto, Fotos>();
+            CreateMap<Fotos, FotosResponseDto>();
+            #endregion
 
             #region Setores
             // Entidade -> DTO
@@ -77,40 +82,25 @@ namespace ProconApp.Domain.Mappings
             CreateMap<SetoresRequestDto, Setor>();
             CreateMap<SetoresResponseDto, Setor>();
             #endregion
-            #region TipoTriagem
+       
             // Entidade -> DTO
-            CreateMap<TipoTriagem, TipoTriagemRequestDto>();
-            CreateMap<TipoTriagem, TipoTriagemResponseDto>();
-
-            // DTO -> Entidade
-            CreateMap<TipoTriagemRequestDto, TipoTriagem>();
-            CreateMap<TipoTriagemResponseDto, TipoTriagem>();
-            #endregion                       
-            #region Triagem
-            CreateMap<Triagem, TriagemResponseDto>();
-            CreateMap<TriagemRequestDto, Triagem>();
-            CreateMap<TriagemUpdateRequestDto, Triagem>();
-            CreateMap<Triagem, TriagemUpdateRequestDto>()
-            .ForMember(dest => dest.Codigo, opt => opt.MapFrom(src => src.ControleTriagem.Codigo))
-            .ForMember(dest => dest.AnoBase, opt => opt.MapFrom(src => src.ControleTriagem.AnoBase));
+                             
+            #region Denuncia
+            CreateMap<Denuncia, DenunciaResponseDto>();
+            CreateMap<DenunciaRequestDto, Denuncia>();
+            CreateMap<DenunciaUpdateRequestDto, Denuncia>();
+            CreateMap<Denuncia, DenunciaUpdateRequestDto>()
+            .ForMember(dest => dest.Codigo, opt => opt.MapFrom(src => src.ControleDenuncia.Codigo))
+            .ForMember(dest => dest.AnoBase, opt => opt.MapFrom(src => src.ControleDenuncia.AnoBase));
 
             CreateMap<PessoaJuridica, PessoaJuridicaResponseDto>();
-            CreateMap<TriagemRequestDto, ControleTriagem>();
-            CreateMap<ControleTriagem, ControleTriagemResponseDto>();
+            CreateMap<DenunciaRequestDto, ControleDenuncia>();
+            CreateMap<ControleDenuncia, ControleDenunciaResponseDto>();
             // Se precisar do contrário:
-            CreateMap<Triagem, TriagemRequestDto>();
-            CreateMap<TriagemResponseDto, Triagem>();
+            CreateMap<Denuncia, DenunciaRequestDto>();
+            CreateMap<DenunciaResponseDto, Denuncia>();
 
-            //.ForMember(dest => dest.Reclamante, opt => opt.MapFrom(src => src.Reclamante))
-            //.ForMember(dest => dest.Empresa, opt => opt.MapFrom(src => src.Empresa))
-            //.ForMember(dest => dest.ControleTriagem, opt => opt.MapFrom(src => src.ControleTriagem))
-            //.ForMember(dest => dest.DataChegada, opt => opt.MapFrom(src => src.DataChegada))
-            //.ForMember(dest => dest.DataSaida, opt => opt.MapFrom(src => src.DataSaida))
-            //.ForMember(dest => dest.Orientacao, opt => opt.MapFrom(src => src.Orientacao))
-            //.ForMember(dest => dest.IdPessoa, opt => opt.MapFrom(src => src.IdPessoa))
-            //.ForMember(dest => dest.IdEmpresa, opt => opt.MapFrom(src => src.IdEmpresa))
-            //.ForMember(dest => dest.IdUsuario, opt => opt.MapFrom(src => src.IdUsuario))
-            //.ForMember(dest => dest.IdControleTriagem, opt => opt.MapFrom(src => src.IdControleTriagem));
+       
 
 
             #endregion
@@ -210,12 +200,14 @@ namespace ProconApp.Domain.Mappings
 
             #endregion
             #region UsuarioUpdate
-            CreateMap<Usuario, UsuarioUpdateRequestDto>()
-                .ForMember(dest => dest.GrupoSetores, opt => opt.MapFrom(src => src.GrupoSetores));
-
             CreateMap<UsuarioUpdateRequestDto, Usuario>()
-                .ForMember(dest => dest.Pessoa, opt => opt.Ignore()) // se necessário
-                .ForMember(dest => dest.GrupoSetores, opt => opt.Ignore()); // você atualiza manualmente
+                   .ForMember(dest => dest.Pessoa, opt => opt.Ignore())       // Ignora navegação
+                   .ForMember(dest => dest.GrupoSetores, opt => opt.Ignore()) // Ignora coleções
+                   .ForMember(dest => dest.GrupoNiveis, opt => opt.Ignore()); // Ignora coleções
+
+            // Usuario -> UsuarioUpdateRequestDto
+            CreateMap<Usuario, UsuarioUpdateRequestDto>();
+
 
             #endregion
             #region GrupoSetores
@@ -292,14 +284,14 @@ namespace ProconApp.Domain.Mappings
             CreateMap<AudienciaRequestDto, ControleAta>();
             CreateMap<AudienciaUpdateRequestDto, AtaAudiencia>()
     .ForMember(dest => dest.Hora, opt => opt.Condition(src => src.Hora != null));
-  
+
 
             // Mapeamento explícito para ControleReclamacao
             CreateMap<ControleAta, ControleReclamacaoResponseDto>();
 
             // Reclamacao para ReclamacaoResponseDto
             CreateMap<AtaAudiencia, AudienciaResponseDto>();
-          
+
             CreateMap<AudienciaUpdateRequestDto, AtaAudiencia>()
             .ForMember(dest => dest.IdAta, opt => opt.Ignore());
 
@@ -362,12 +354,12 @@ namespace ProconApp.Domain.Mappings
              .ForMember(dest => dest.Protocolo, opt => opt.MapFrom(src => src.Protocolo))
              .ForMember(dest => dest.IdUsuario, opt => opt.MapFrom(src => src.IdUsuario))
              .ForMember(dest => dest.IdAtendimentoStatus, opt => opt.MapFrom(src => src.IdAtendimentoStatus))
-             // Ignorar campos que não existem na entidade para evitar erros
+            // Ignorar campos que não existem na entidade para evitar erros
             ;
 
             // Mapear da entidade para DTO (para retorno)
             CreateMap<Atendimento, AtendimentoUpdateRequestDto>()
-                  // .ForMember(dest => dest.IdAtendimento, opt => opt.Ignore())
+                // .ForMember(dest => dest.IdAtendimento, opt => opt.Ignore())
                 .ForMember(dest => dest.Fato, opt => opt.MapFrom(src => src.Fato))
                 .ForMember(dest => dest.Protocolo, opt => opt.MapFrom(src => src.Protocolo))
                 .ForMember(dest => dest.Observacoes, opt => opt.Ignore()) // Observações não está na entidade
@@ -400,6 +392,15 @@ namespace ProconApp.Domain.Mappings
             CreateMap<AtendimentoUpdateRequestDto, AtendimentoStatus>();
 
             CreateMap<AtendimentoStatus, AtendimentoUpdateRequestDto>();
+            CreateMap<AtendimentoUpdateRequestDto, Atendimento>()
+         .ForMember(dest => dest.GrupoReclamantesAtendimentoPJ, opt => opt.Ignore())
+         .ForMember(dest => dest.GrupoReclamadasAtendimento, opt => opt.Ignore())
+         .ForMember(dest => dest.GrupoRepresentanteAtendimentoFisico, opt => opt.Ignore())
+         .ForMember(dest => dest.GrupoRepresentanteAtendimentoJuridico, opt => opt.Ignore())
+         .ForMember(dest => dest.GrupoArtigosAtendimento, opt => opt.Ignore())
+         .ForMember(dest => dest.ControleAtendimento, opt => opt.Ignore());
+
+
             #endregion
             #region NotificacaoIntimacao
             CreateMap<NotificacaoIntimacaoRequestDto, NotificacaoIntimacao>();
@@ -416,8 +417,8 @@ namespace ProconApp.Domain.Mappings
                 .ForMember(dest => dest.IdUsuario, opt => opt.MapFrom(src => src.IdUsuario));
             #endregion
             #region TriagemHistorico
-            CreateMap<TriagemHistorico, TriagemHistoricoResponseDto>();
-            CreateMap<TriagemHistoricoResponseDto, TriagemHistorico>();
+            CreateMap<DenunciaHistorico, DenunciaHistoricoResponseDto>();
+            CreateMap<DenunciaHistoricoResponseDto, DenunciaHistorico>();
             #endregion
             #region
             CreateMap<ArtigoRequestDto, Artigo>().ReverseMap();

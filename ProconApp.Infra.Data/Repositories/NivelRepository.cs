@@ -42,5 +42,24 @@ namespace ProconApp.Infra.Data.Repositories
             //}
             return _context.Set<Niveis>().FirstOrDefault(s => s.NomeNivel == nomeNivel);
         }
+        public async Task<List<Niveis>> GetNivelPorNomeAsync(string nomeNivel)
+        {
+
+            var query = _context.Niveis
+                .OfType<Niveis>()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(nomeNivel))
+            {
+                query = query.Where(p => p.NomeNivel.Contains(nomeNivel));
+            }
+
+            return await query.ToListAsync();
+        }
+
+        public async Task<Niveis> GetByIdSetor(Guid idNivel)
+        {
+            return _context.Set<Niveis>().Find(idNivel);
+        }
     }
 }

@@ -10,29 +10,29 @@ using System.Threading.Tasks;
 
 namespace ProconApp.Infra.Data.Repositories
 {
-    public class ControleTriagemRepository : BaseRepository<ControleTriagem, Guid>, IControleTriagemRepository
+    public class ControleDenunciaRepository : BaseRepository<ControleDenuncia, Guid>, IControleDenunciaRepository
     {
-        public ControleTriagemRepository(SqlServerContext context)
+        public ControleDenunciaRepository(SqlServerContext context)
 : base(context)
         {
         }
         public async Task<int> GetAnoAtualAsync(int anoAtual)
         {
-            return await _context.ControleTriagem
+            return await _context.ControleDenuncia
                 .CountAsync(cv => cv.AnoBase == anoAtual.ToString());
         }
         public async Task<int> GetUltimoCodigolAsync(int anoAtual)
         {
-            return await _context.ControleTriagem
+            return await _context.ControleDenuncia
                 .Where(cv => cv.AnoBase == anoAtual.ToString())
                 .OrderByDescending(cv => cv.DataCadastro)
                 .Select(cv => (int)cv.Codigo)
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<ControleTriagem> ObterRelatorioTriagem(int codigo, string anoBase)
+        public async Task<ControleDenuncia> ObterRelatorioDenuncia(int codigo, string anoBase)
         {
-            return await _context.Set<ControleTriagem>()
+            return await _context.Set<ControleDenuncia>()
 
         .FirstOrDefaultAsync(t => t.Codigo == codigo && t.AnoBase == anoBase);
         }

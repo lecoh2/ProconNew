@@ -16,6 +16,8 @@ namespace ProconApp.Domain.Models.Entities
         #region relacionamento
         public ICollection<GrupoReclamadas>? GrupoReclamadas { get; set; }
         public ICollection<GrupoReclamadasAtendimento>? GrupoReclamadasAtendimento { get; set; }
+        public ICollection<GrupoReclamantesAtendimentoPJ>? GrupoReclamantesAtendimentoPJ { get; set; }
+        public ICollection<GrupoReclamadasDenuncia>? GrupoReclamadasDenuncia{ get; set; }
         public ICollection<GrupoRepresentanteAtendimentoJuridico>? GrupoRepresentanteAtendimentoJuridico { get; set; }
  
         #endregion

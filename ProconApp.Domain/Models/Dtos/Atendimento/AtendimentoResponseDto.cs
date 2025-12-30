@@ -34,6 +34,8 @@ namespace ProconApp.Domain.Models.Dtos.Atendimento
         public List<string> GrupoReclamantesAtendimento { get; set; } = new();
         public List<string> GrupoReclamantesAtendimentoCpf { get; set; } = new();
 
+        public List<string> GrupoReclamantesAtendimentoCnpj { get; set; } = new();
+
         // Reclamadas
         public List<PessoaSimplesDto> GrupoReclamadasAtendimentoSimples { get; set; } = new();
         public List<string> GrupoReclamadasAtendimento { get; set; } = new();

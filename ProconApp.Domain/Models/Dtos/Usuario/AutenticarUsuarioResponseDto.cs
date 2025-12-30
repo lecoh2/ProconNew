@@ -17,5 +17,7 @@ namespace ProconApp.Domain.Models.Dtos.Usuario
         public string? AccessToken { get; set; }
         public string? NomeUsuario { get; set; }
         public string? Sexo { get; set; }
+        public string? Foto { get; set; }
+        public string? IpAcesso { get; set; }
     }
 }

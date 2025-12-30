@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProconApp.Domain.Contracts.Repositories;
 using ProconApp.Domain.Contracts.Services;
 using ProconApp.Domain.Models.Dtos.AtaAudiencia;
+using ProconApp.Domain.Models.Dtos.Atendimento;
 using ProconApp.Domain.Models.Dtos.Graficos;
 using ProconApp.Domain.Models.Dtos.paginacao;
 using ProconApp.Domain.Models.Dtos.Pessoa;
@@ -170,42 +171,161 @@ namespace ProconApp.Infra.Data.Repositories
 
             return resultado;
         }
+        //public async Task<PagedResult<ReclamacaoResponseDto>> GetReclamacaoCompletaComPaginacaoAsync(int pageNumber, int pageSize)
+        //{
+        //    if (pageNumber <= 0) pageNumber = 1;
+        //    if (pageSize <= 0) pageSize = 10;
 
+        //    var queryBase = _context.Reclamacao
+        //        .OrderBy(r => r.ControleReclamacao.Codigo)
+        //        .ThenBy(r => r.ControleReclamacao.AnoBase);
 
+        //    var totalCount = await queryBase.CountAsync();
 
-        public async Task<PagedResult<ReclamacaoResponseDto>> GetReclamacaoCompletaComPaginacaoAsync(int pageNumber, int pageSize)
+        //    var queryPaginada = queryBase
+        //        .Skip((pageNumber - 1) * pageSize)
+        //        .Take(pageSize)
+        //        .Select(r => new ReclamacaoResponseDto
+        //        {
+        //            Codigo = r.ControleReclamacao.Codigo.HasValue ? r.ControleReclamacao.Codigo.Value : 0,
+        //            AnoBase = r.ControleReclamacao.AnoBase,
+        //            IdReclamacao = r.IdReclamacao,
+        //            Descricao = r.Descricao,
+        //            DataAudiencia = r.DataAudiencia,
+        //            DataReclamacao = r.DataReclamacao,
+        //            Hora = r.Hora.HasValue ? r.Hora.Value.ToString(@"hh\:mm") : null,
+        //            //Reclamantes = r.GrupoReclamantes.Select(gr => gr.PessoaFisica.Nome).ToList(),
+        //            //CpfReclamantes = r.GrupoReclamantes.Select(gr => gr.PessoaFisica.Cpf ?? "").ToList(),
+        //            //Reclamadas = r.GrupoReclamadas.Select(gr => gr.PessoaJuridica.Nome).ToList(),
+        //            //CnpjReclamadas = r.GrupoReclamadas.Select(gr => gr.PessoaJuridica.Cnpj ?? "").ToList(),
+        //            Usuario = r.Usuario.Pessoa.Nome,
+        //            JaVirouAudiencia = _context.AtaAudiencia.Any(a => a.IdReclamacao == r.IdReclamacao)
+        //        });
+
+        //    var items = await queryPaginada.ToListAsync();
+
+        //    return new PagedResult<ReclamacaoResponseDto>
+        //    {
+        //        Items = items,
+        //        TotalCount = totalCount,
+        //        PageNumber = pageNumber,
+        //        PageSize = pageSize
+        //    };
+        //}
+
+        public async Task<PagedResult<ReclamacaoResponseDto>>
+     GetReclamacaoCompletoComPaginacaoAsync(
+         int pageNumber,
+         int pageSize,
+         string? searchTerm = null)
         {
-            if (pageNumber <= 0) pageNumber = 1;
-            if (pageSize <= 0) pageSize = 10;
-
+            // 1️⃣ Base da query
             var queryBase = _context.Reclamacao
+                .AsNoTracking()
+                .Include(r => r.Usuario)
+                    .ThenInclude(u => u.Pessoa)
+                .Include(r => r.ControleReclamacao)
+                .Include(r => r.Atendimento)
+                    .ThenInclude(a => a.GrupoReclamantesAtendimento)
+                        .ThenInclude(gr => gr.PessoaFisica)
+                .Include(r => r.Atendimento)
+                    .ThenInclude(a => a.GrupoReclamadasAtendimento)
+                        .ThenInclude(gr => gr.PessoaJuridica)
+                .AsQueryable();
+
+            // 2️⃣ Filtro (PF -> PJ)
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.ToLower();
+
+                queryBase = queryBase.Where(r =>
+                    // 🔹 Reclamante PF
+                    r.Atendimento.GrupoReclamantesAtendimento
+                        .Any(gr =>
+                            gr.PessoaFisica.Nome.ToLower().Contains(searchTerm) ||
+                            gr.PessoaFisica.Cpf.ToLower().Contains(searchTerm))
+
+                    // 🔹 Reclamante PJ (fallback)
+                    || r.Atendimento.GrupoReclamadasAtendimento
+                        .Any(gr =>
+                            gr.PessoaJuridica.Nome.ToLower().Contains(searchTerm) ||
+                            gr.PessoaJuridica.Cnpj.ToLower().Contains(searchTerm))
+
+                    // 🔹 Código / Ano
+                    || r.ControleReclamacao.Codigo.ToString().Contains(searchTerm)
+                    || r.ControleReclamacao.AnoBase.Contains(searchTerm)
+                );
+            }
+
+            // 3️⃣ Ordenação
+            var queryOrdenada = queryBase
                 .OrderBy(r => r.ControleReclamacao.Codigo)
                 .ThenBy(r => r.ControleReclamacao.AnoBase);
 
-            var totalCount = await queryBase.CountAsync();
+            // 4️⃣ Total
+            var totalCount = await queryOrdenada.CountAsync();
 
-            var queryPaginada = queryBase
+            // 5️⃣ Paginação + DTO
+            var items = await queryOrdenada
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(r => new ReclamacaoResponseDto
                 {
-                    Codigo = r.ControleReclamacao.Codigo.HasValue ? r.ControleReclamacao.Codigo.Value : 0,
-                    AnoBase = r.ControleReclamacao.AnoBase,
                     IdReclamacao = r.IdReclamacao,
-                    Descricao = r.Descricao,
-                    DataAudiencia = r.DataAudiencia,
+                    Codigo = r.ControleReclamacao.Codigo,
+                    AnoBase = r.ControleReclamacao.AnoBase,
                     DataReclamacao = r.DataReclamacao,
-                    Hora = r.Hora.HasValue ? r.Hora.Value.ToString(@"hh\:mm") : null,
-                    //Reclamantes = r.GrupoReclamantes.Select(gr => gr.PessoaFisica.Nome).ToList(),
-                    //CpfReclamantes = r.GrupoReclamantes.Select(gr => gr.PessoaFisica.Cpf ?? "").ToList(),
-                    //Reclamadas = r.GrupoReclamadas.Select(gr => gr.PessoaJuridica.Nome).ToList(),
-                    //CnpjReclamadas = r.GrupoReclamadas.Select(gr => gr.PessoaJuridica.Cnpj ?? "").ToList(),
-                    Usuario = r.Usuario.Pessoa.Nome,
-                    JaVirouAudiencia = _context.AtaAudiencia.Any(a => a.IdReclamacao == r.IdReclamacao)
-                });
+                    DataAudiencia = r.DataAudiencia,
+                    Hora = r.Hora.HasValue
+                        ? r.Hora.Value.ToString(@"hh\:mm")
+                        : null,
 
-            var items = await queryPaginada.ToListAsync();
+                    // =========================
+                    // 🔹 RECLAMANTES (PF -> PJ)
+                    // =========================
 
+                    GrupoReclamantesAtendimento =
+                        r.Atendimento.GrupoReclamantesAtendimento.Any()
+                            ? r.Atendimento.GrupoReclamantesAtendimento
+                                .Select(gr => gr.PessoaFisica.Nome)
+                                .ToList()
+                            : r.Atendimento.GrupoReclamantesAtendimentoPJ
+                                .Select(gr => gr.PessoaPJ.Nome)
+                                .ToList(),
+
+                    GrupoReclamantesAtendimentoCpf =
+                        r.Atendimento.GrupoReclamantesAtendimento.Any()
+                            ? r.Atendimento.GrupoReclamantesAtendimento
+                                .Select(gr => gr.PessoaFisica.Cpf)
+                                .ToList() 
+                                : r.Atendimento.GrupoReclamantesAtendimentoPJ                          
+                                .Select(gr => gr.PessoaPJ.Cnpj)
+                                .ToList(),
+                         
+
+                    // =========================
+                    // 🔹 RECLAMADAS (PJ)
+                    // =========================
+
+                    GrupoReclamadasAtendimento =
+                        r.Atendimento.GrupoReclamadasAtendimento
+                            .Select(gr => gr.PessoaJuridica.Nome)
+                            .ToList(),
+
+                    GrupoReclamadasAtendimentoCnpj =
+                        r.Atendimento.GrupoReclamadasAtendimento
+                            .Select(gr => gr.PessoaJuridica.Cnpj ?? "")
+                            .ToList(),
+
+                    // =========================
+                    // 🔹 USUÁRIO
+                    // =========================
+
+                    Usuario = r.Usuario.Pessoa.Nome
+                })
+                .ToListAsync();
+
+            // 6️⃣ Retorno paginado
             return new PagedResult<ReclamacaoResponseDto>
             {
                 Items = items,
@@ -214,6 +334,9 @@ namespace ProconApp.Infra.Data.Repositories
                 PageSize = pageSize
             };
         }
+
+
+
         public async Task<ReclamacaoResponseDto> GetReclamacaoCompletaAsync(Guid id)
         {
             var resultado = await _context.Reclamacao
